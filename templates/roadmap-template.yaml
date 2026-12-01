@@ -1,0 +1,102 @@
+# Roadmap data — single source of truth for plan and progress-update visuals.
+# Copy to outputs/plan/roadmap.yaml. Sample content is the Riverbend Supply worked example
+# (examples/riverbend-supply/) — replace it.
+#
+# RULES
+# - `baseline` blocks are written once, when the plan is approved, and are
+#   never edited afterwards (except by a logged re-baseline — see `rebaselines`).
+# - Progress updates only touch `forecast`, `actual`, `percent_complete`,
+#   and `deviations`.
+# - Any forecast/actual that differs from its baseline by more than
+#   `tolerance_days` must be referenced by a DEV-### entry in `deviations`.
+#   `scripts/render_roadmap.py --check` enforces this.
+# - IDs (O#, P#, M#, DEV-###) are permanent and never reused.
+# - Name milestones for the outcome they mark, in terms the client can verify —
+#   not technical components (see templates/writing-for-the-customer.md).
+
+engagement: "Riverbend Supply — Daily Margin Visibility"
+engagement_id: riverbend-margin   # short stable slug; used by the library (x-sd-engagement)
+baseline:
+  version: "1.0"
+  approved: 2026-12-01        # leave blank until the client approves the plan
+tolerance_days: 2             # slips at or under this are not deviations
+
+reporting:                    # progress-update cadence (plan Section 11); drives library stale_after dates
+  cadence_days: 14
+  next_report: 2027-01-29
+
+time_tracking:                # optional — where this engagement's work evidence lives (time-recap skill)
+  repos: ["~/source/riverbend.fabric"]                      # git repos for this engagement
+  folders: ["~/Documents/Projects/Riverbend/outputs"]        # documents and other outputs
+  chat_keywords: ["Riverbend", "margin visibility"]          # to find Cowork / Claude chats
+  timesheet_project: "RVB-2026-01"                           # the code your timesheet uses
+
+style:                        # optional — match the Smart Data template
+  colors: {}                  # e.g. { done: "#00334E", deviation: "#E87722" }
+  font: null                  # e.g. "Segoe UI"
+
+outcomes:                     # used by the documents; the renderer ignores this block
+  - { id: O1, name: "A single, automatically refreshed source of daily sales and cost data for every branch", phase: P2, milestone: M2 }
+  - { id: O2, name: "Margin figures reconciled to SAP and trusted by Finance as the source of truth", phase: P3, milestone: M3 }
+  - { id: O3, name: "Branch managers begin each day with the previous day's sales and margin for their branch", phase: P4, milestone: M5 }
+  - { id: O4, name: "Finance produces the monthly margin report in under a day", phase: P5, milestone: M5 }
+  - { id: O5, name: "Sales leaders answer their own margin questions without waiting for a report", phase: P4, milestone: M5 }
+  - { id: O6, name: "Riverbend operates and extends the solution independently", phase: P5, milestone: M5 }
+
+phases:
+  - id: P1
+    name: Secure foundation
+    baseline: { start: 2026-12-01, end: 2026-12-18 }
+    actual:   { start: 2026-12-01, end: 2026-12-18 }
+    percent_complete: 100
+  - id: P2
+    name: Daily data flowing
+    baseline: { start: 2026-12-21, end: 2027-01-22 }
+    forecast: { start: 2026-12-21, end: 2027-01-29 }
+    actual:   { start: 2026-12-21 }
+    percent_complete: 70
+  - id: P3
+    name: Trusted numbers
+    baseline: { start: 2027-01-25, end: 2027-02-26 }
+    forecast: { start: 2027-02-01, end: 2027-03-05 }
+    percent_complete: 0
+  - id: P4
+    name: Dashboards & self-service
+    baseline: { start: 2027-03-01, end: 2027-03-19 }
+    forecast: { start: 2027-03-08, end: 2027-03-19 }
+    percent_complete: 0
+  - id: P5
+    name: Go-live & handover
+    baseline: { start: 2027-03-22, end: 2027-04-02 }
+    percent_complete: 0
+
+milestones:
+  - { id: M1, name: "Environment secured; plan approved", phase: P1, baseline: 2026-12-18, actual: 2026-12-18 }
+  - { id: M2, name: "Daily data arriving for all 14 branches", phase: P2, baseline: 2027-01-22, forecast: 2027-01-29 }
+  - { id: M3, name: "Finance signs off that margin matches SAP", phase: P3, baseline: 2027-02-26, forecast: 2027-03-05, client_signoff: true }
+  - { id: M4, name: "Managers and sales leaders testing their dashboards", phase: P4, baseline: 2027-03-19, client_signoff: true }
+  - { id: M5, name: "Live for all branches; Riverbend team running it", phase: P5, baseline: 2027-04-02, client_signoff: true }
+
+deviations:
+  - id: DEV-001
+    raised: 2027-01-08
+    type: schedule              # schedule | scope | budget | resource
+    affects: [O1, P2, M2, O2, P3, M3]
+    summary: "The single source of daily data (O1) and Finance sign-off (M3) each arrive one week later; go-live unaffected"
+    cause: "SAP read access (DEP-02) arrived 6 Jan against a 28 Dec need-by date"
+    baseline_to_forecast: "M2 22 Jan → 29 Jan; M3 26 Feb → 5 Mar"
+    response: recovering        # absorbed | recovering | cr_raised
+    response_detail: "Dashboard design starts in parallel on sample data so testing (M4) and go-live (M5) hold"
+    owner: Smart Data PM
+    status: new                 # new (first reported) | open | closed
+  - id: DEV-002
+    raised: 2027-01-15
+    type: schedule
+    affects: [P4]
+    summary: "Dashboard build starts one week later; testing date (M4) unaffected"
+    cause: "Knock-on from DEV-001"
+    response: absorbed
+    response_detail: "Design work moved earlier, in parallel with P3"
+    status: new
+
+rebaselines: []                 # - { version: "1.1", date: ..., cr: CR-01, summary: ... }

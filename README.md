@@ -1,6 +1,6 @@
 # Architecture Lead — Claude Code Subagent Plugin
 
-A principal-level architecture consultant persona for Claude Code, backed by a small internal team: a Skeptic, a Practical Planner, a Cartographer, and a Project Manager. Takes a client engagement from raw discovery notes through to a client-approved, diagrammed decision brief — without touching implementation.
+A principal-level architecture consultant persona for Claude Code, backed by a small internal team: a Skeptic, a Practical Planner, a Cartographer, a Project Manager, and a Librarian. Takes a client engagement from raw discovery notes through to a client-approved, diagrammed decision brief — without touching implementation.
 
 ## Project folder structure
 
@@ -17,7 +17,14 @@ Each engagement lives in its own project folder with these subfolders:
   outputs/diagrams/           # output: every diagram the Cartographer produces, plus master-map.md —
                                #   the living index of all of them
   outputs/status/             # output: the Project Manager's weekly close-outs, status-YYYY-MM-DD.md
-                               #   plus log.md, a running rollup
+                               #   plus log.md, a running rollup (internal)
+  outputs/plan/               # output: roadmap.yaml (source of truth for every client-facing date),
+                               #   roadmap-baseline.png, project-plan.md / .docx
+  outputs/time/               # output: weekly time recaps (internal) + evidence logs
+  outputs/updates/            # output: client progress updates, progress-update-NN-YYYY-MM-DD.md /
+                               #   .docx, the status roadmap image for each, and log.md
+  library/                    # the engagement's knowledge library: an Open Knowledge Format (OKF) v0.3
+                               #   bundle kept current by the librarian (see templates/library-types.md)
   archive/                    # superseded material kept for documentation/audit only — an old SOW, a
                                #   replaced draft. Never read at any gate; the workspace-maintenance
                                #   skill proposes what moves here, never moves anything unconfirmed.
@@ -36,6 +43,9 @@ The Lead checks `notes/` and `reference/` at the start of an engagement and inge
 - Keeps a master map: a living index of every diagram produced, updated every time a new one is drawn
 - Produces a six-section client-facing decision brief, as both Markdown and Word (`.docx`)
 - Budgets hours by role, sequences work against deadlines, and closes out each week with a status report — via the Project Manager
+- Keeps a living knowledge library per engagement in the Open Knowledge Format (OKF v0.3) — outcomes, plan, decisions, deviations, risks, systems, definitions and lessons, each sourced and dated — maintained unattended by the Librarian after every gate, plan baseline, progress update and close-out, and queryable by people and the other agents with trust and freshness on every answer
+- Recaps your week for timesheets: reads Cowork chat history, documents created, session transcripts and git commits, and gives, for each day, total estimated hours and a one-line note of the work done toward the plan's outcomes — ready to paste into a time-entry app
+- Builds a client-facing project plan with a visual roadmap, locks it as the baseline on client approval, and issues weekly/biweekly progress updates that show where the project is on that roadmap — with every deviation from the baseline called out in a register and drawn on the roadmap. Both documents are instantiated in the Smart Data Word template and written to a hard customer-outcome standard: outcomes — what the business can now do — first, technical detail only to explain why an outcome is or isn't available
 - Produces a security matrix and, for Microsoft Fabric engagements, a workspace matrix, alongside the Cartographer's corresponding diagrams
 - Keeps the project folder tidy as the engagement matures — the workspace-maintenance skill proposes archiving stale notes and superseded drafts, never deleting, never without confirmation
 - Stops at three hard gates and refuses to proceed without user confirmation
@@ -49,7 +59,8 @@ The Lead checks `notes/` and `reference/` at the start of an engagement and inge
 | `skeptic` | Says what isn't known well enough yet — missing NFRs, unquantified constraints, untested assumptions. Never proposes solutions or says "good enough." |
 | `practical-planner` | Counterweight to the Skeptic. Decides, gap by gap, whether resolving it would change the decision; if not, states the assumption that replaces it instead of letting the gap block progress. |
 | `cartographer` | Draws Conceptual, Logical, and Physical Architecture views plus domain-specific views for every architectural output document, at the right level of detail, and owns the master map. |
-| `project-manager` | Budgets hours by role (as ranges with stated confidence, never false precision), sequences work against deadlines, and produces weekly close-out status reports. Also runs `workspace-maintenance` at each close-out. |
+| `librarian` | Maintains the engagement's OKF v0.3 knowledge library (`library/`) from the roadmap, engagement documents and git history, without a human in the loop; answers questions from it with provenance, trust tier and freshness. Uses the official OKF `okf-generate` / `okf-consume` skills. |
+| `project-manager` | Budgets hours by role (as ranges with stated confidence, never false precision), sequences work against deadlines, and produces weekly close-out status reports. Builds the baselined project plan and roadmap, and the client progress updates that report against it. Also runs `workspace-maintenance` at each close-out. |
 
 Only `architecture-lead` talks to the user directly by default. `skeptic`, `practical-planner`, and `cartographer` are dispatched internally via the `Task` tool and report back to the Lead, who synthesizes and decides. `project-manager` is the exception — it's also directly invocable by the user for anything project-management shaped, independent of the gate cycle.
 
@@ -75,6 +86,7 @@ agents/
   practical-planner.md                     # Counterweight agent — assumptions over infinite discovery
   cartographer.md                          # Diagramming agent — views, detail level, master map
   project-manager.md                       # Budgeting, sequencing, weekly close-out agent
+  librarian.md                             # OKF knowledge library: store, update, retrieve
 skills/
   requirements-gathering/SKILL.md          # Discovery checklist + findings format, problem statement first
   architecture-decision-record/SKILL.md    # ADR format for internal design choices
@@ -82,6 +94,19 @@ skills/
   security-matrix/SKILL.md                 # Asset/threat/control mapping behind a Security diagram
   fabric-workspace-matrix/SKILL.md         # Workspace/capacity/RBAC detail behind a Fabric diagram
   workspace-maintenance/SKILL.md           # Non-destructive archiving of stale notes and drafts
+  project-plan/SKILL.md                    # Client project plan + roadmap, baseline lock, re-baseline
+  smartdata-document/SKILL.md              # Reads the Smart Data Word template and builds client docs in it
+  time-recap/SKILL.md                      # Weekly time recap: day-by-day activities vs. outcomes, est. hours
+  library-sync/SKILL.md                    # Bring the engagement library up to date; validate; log
+  okf-generate/, okf-consume/              # Official OKF v0.3 skills (Apache-2.0, see third_party/okf/)
+  progress-update/SKILL.md                 # Client progress update against the baseline, deviations
+scripts/
+  render_roadmap.py                        # Renders plan / status / compact-strip roadmaps and milestone table from
+                                           #   roadmap.yaml; --check flags undocumented slips
+  inspect_template.py                      # Reads a Word template: styles, components, cover, header/footer
+  build_docx.py                            # Builds a .docx from blueprint Markdown by cloning template components
+  gather_activity.py                       # Week's evidence (commits, files, transcripts, chats) → sessions, hours
+  okf_sync.py                              # roadmap.yaml → OKF outcome/phase/milestone/deviation concepts; index, log, check
 templates/
   discovery-findings.md                    # Blank findings template
   adr-template.md                          # Blank ADR template
@@ -91,6 +116,16 @@ templates/
   weekly-status-template.md                # Blank weekly close-out template
   security-matrix-template.md              # Blank security matrix template
   fabric-workspace-matrix-template.md      # Blank Fabric workspace matrix template
+  project-plan-blueprint.md                # Outline for the client project plan
+  progress-update-blueprint.md             # Outline for the client progress update
+  writing-for-the-customer.md              # Hard standard: outcome-first client writing
+  library-types.md                         # Engagement library content model on top of OKF: layout, types, keys
+  time-recap-template.md                   # Weekly time recap: per day, total hours + one note
+  roadmap-template.yaml                    # roadmap.yaml schema with a worked example
+  smartdata/                               # Smart Data Word template, its profile and inspection report
+examples/
+  riverbend-supply/                        # Fictional worked example: full plan, progress update #3,
+                                           #   roadmap.yaml and rendered visuals
 tests/
   scenario-acme-retail.md                  # Fictional engagement test: gate stop verification
 ```
@@ -103,7 +138,9 @@ tests/
 3. Ask the Lead for architecture options. Review and discuss. The Cartographer diagrams the finalist(s). Confirm your choice at Gate 2. Log key choices with `/architecture-decision-record` as you go — these are written to `outputs/adrs/`, with a Cartographer diagram for structural ones.
 4. Ask the Lead to produce the decision brief. The Cartographer builds the full diagram set, the Project Manager builds the budget estimate, the security matrix (and Fabric workspace matrix, if applicable) are produced; the brief is written to `outputs/decision-brief.md` and `outputs/decision-brief.docx`, and shown in chat. Review it. Gate 3: take it to the client.
 5. When the client approves, tell the Lead. The engagement is now execution-ready.
-6. Any time during the engagement — not gated — ask the Project Manager to "close out the week." It writes `outputs/status/status-YYYY-MM-DD.md`, updates the rollup log, and runs a workspace-maintenance pass to keep `notes/`, `outputs/`, and `outputs/diagrams/` from accumulating stale material.
+6. Ask the Project Manager to "build the project plan." It turns the brief's phasing and the estimate into `outputs/plan/roadmap.yaml`, a roadmap visual, and a plan in the Smart Data template. When the client approves the plan, tell the Project Manager — it locks the plan as Baseline v1.0.
+7. Any time during the engagement — not gated — ask the Project Manager to "close out the week." It writes `outputs/status/status-YYYY-MM-DD.md`, updates the rollup log, and runs a workspace-maintenance pass to keep `notes/`, `outputs/`, and `outputs/diagrams/` from accumulating stale material.
+8. On the plan's reporting cadence, ask for a "progress update." The Project Manager updates forecasts and actuals, logs every departure from the baseline as a `DEV-###` deviation, renders the "where we are" roadmap, and produces the client-facing update in the Smart Data template. If a deviation can't be absorbed, it raises a change request; once the client approves it, the plan is re-baselined and the change is logged.
 
 ## Skills
 
@@ -115,6 +152,11 @@ tests/
 | Security Matrix | `/security-matrix` |
 | Fabric Workspace Matrix | `/fabric-workspace-matrix` |
 | Workspace Maintenance | `/workspace-maintenance` |
+| Project Plan | `/project-plan` |
+| Progress Update | `/progress-update` |
+| Smart Data Document | `/smartdata-document` |
+| Time Recap | `/time-recap` |
+| Library Sync | `/library-sync` |
 
 The Cartographer, Skeptic, Practical Planner, and Project Manager don't have slash-invoked skills of their own (except workspace-maintenance, which the Project Manager also runs automatically) — they're full agents dispatched internally by the Lead, not something you call directly. `project-manager` is the one agent you can also address directly, outside the `Task` dispatch pattern, for close-outs and ad hoc estimates.
 
@@ -159,7 +201,15 @@ If the connector's actual tool names ever drift from what `cartographer.md` expe
 
 ### Word authoring
 
-The Lead needs Word-document authoring tooling available to produce `decision-brief.docx`.
+The Lead needs Word-document authoring tooling available to produce `decision-brief.docx`. The Project Manager needs the same tooling, plus the Smart Data template in `templates/smartdata/`, to produce the plan and progress update `.docx` files.
+
+### Knowledge library (OKF)
+
+The Librarian writes Open Knowledge Format v0.3 — markdown files with YAML frontmatter ([spec](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)). The official `okf-generate` and `okf-consume` skills are bundled under `skills/` (pinned upstream commit and Apache-2.0 license in `third_party/okf/`); their `validate.py` and `scan.py` need Python 3.9+ and PyYAML. `scripts/okf_sync.py` keeps the plan-derived concepts in step with `roadmap.yaml`. For an unattended cadence beyond the automatic syncs, set up a weekly scheduled task: "Sync the <engagement> library."
+
+### Roadmap rendering
+
+`scripts/render_roadmap.py` needs Python 3 with `matplotlib` and `pyyaml`; `inspect_template.py` and `build_docx.py` also need `python-docx` (`pip install matplotlib pyyaml python-docx`).
 
 ### Microsoft Fabric specialist skills
 
