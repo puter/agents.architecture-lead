@@ -1,0 +1,24 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "puter-agents",
+  "owner": {
+    "name": "Chadwick Puterbaugh"
+  },
+  "metadata": {
+    "description": "Chadwick Puterbaugh's Claude plugins."
+  },
+  "plugins": [
+    {
+      "name": "architecture-lead",
+      "source": "./",
+      "description": "Principal-level architecture consultant subagent team: gated discovery-to-brief workflow, skeptic/practical-planner checks, diagramming, project planning with a baselined roadmap, client progress updates, weekly time recaps, and an OKF knowledge library per engagement.",
+      "version": "0.8.0",
+      "author": {
+        "name": "Chadwick Puterbaugh"
+      },
+      "repository": "https://github.com/puter/agents.architecture-lead",
+      "license": "MIT",
+      "category": "productivity"
+    }
+  ]
+}

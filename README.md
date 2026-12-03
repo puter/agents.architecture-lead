@@ -2,6 +2,23 @@
 
 A principal-level architecture consultant persona for Claude Code, backed by a small internal team: a Skeptic, a Practical Planner, a Cartographer, a Project Manager, and a Librarian. Takes a client engagement from raw discovery notes through to a client-approved, diagrammed decision brief — without touching implementation.
 
+## Installation
+
+This repo is its own plugin marketplace (`puter-agents`, defined in `.claude-plugin/marketplace.json`). Install the plugin in one step (Claude Code 2.1.275 or later):
+
+```
+/plugin install architecture-lead --marketplace puter/agents.architecture-lead
+```
+
+Or add the marketplace first, then install from it:
+
+```
+/plugin marketplace add puter/agents.architecture-lead
+/plugin install architecture-lead@puter-agents
+```
+
+In Cowork, add `puter/agents.architecture-lead` as a plugin marketplace; "Check for updates" then picks up new versions. When releasing, bump `version` in both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` — updates are detected by version.
+
 ## Project folder structure
 
 Each engagement lives in its own project folder with these subfolders:
