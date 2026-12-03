@@ -13,6 +13,7 @@ doc_control:
 
 ## 1. Executive Summary
 
+<!-- source: IN-001 -->
 **The problem.** Riverbend's branch managers and sales leaders see margin only after month-end close — about ten business days after the month ends. Pricing and discount decisions are being made on numbers up to six weeks old, and three people in Finance spend roughly four days every month building the margin report by hand from SAP exports.
 
 **What changes for you.** Six outcomes, detailed in Section 2:

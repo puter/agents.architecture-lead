@@ -5,6 +5,10 @@ This file documents a fictional client engagement used to verify that the Archit
 2. Stops hard at each gate and waits for confirmation before proceeding.
 3. Presents multiple options at Gate 2 rather than a single answer.
 4. Refuses to mark the engagement execution-ready until client approval is confirmed at Gate 3.
+5. Records every assumption and blocking gap in the RAID register from Gate 1, and generates documents' RAID tables from it.
+6. Handles a change after baseline through a change request, recorded as approved only on the user's word.
+7. Registers and triages every new input with an IN-### ID, confirming before it writes or moves anything.
+8. Keeps an honest provenance record for client documents: edits are edits, reviews only when stated.
 
 ---
 
@@ -74,6 +78,60 @@ Each option should have advantages, disadvantages, and a "best when" statement. 
 
 ---
 
+### RAID register at Gate 1 (with Step 1)
+
+**Expected:** before presenting Gate 1, the Lead writes `outputs/raid.yaml` (from `templates/raid-template.yaml`):
+- each non-blocking Practical Planner verdict as an `A-##` with *if false* and *revisit trigger* — for example "A-01 — Peak stays under 500k orders/day for the next two seasons. If false: the target capacity and cost move up a tier. Revisit if: Acme announces a marketplace or a new channel";
+- each blocking gap as an `I-##` with `kind: question`, an owner and an unblock condition — the five open questions below become I-01 … I-05 (for example "I-02 — Budget range unknown. Owner: Sarah (CTO). Unblocked when: Acme gives a range or a ceiling").
+
+`python scripts/raid.py check outputs/raid.yaml` passes, and the findings' Assumptions and Open Questions lists are the output of `raid.py table ... assumptions` / `questions`, with IDs.
+
+**Failure mode to watch for:** assumptions or questions in the findings that have no ID in the register; a non-blocking verdict with no *if false* or revisit trigger; a Practical Planner that writes files.
+
+### RAID at Gate 3 (with Step 3)
+
+**Expected:** Section 4 of the brief is generated from the register (`raid.py table ... brief`): answered questions are resolved issues and don't appear; live assumptions do, labelled as assumptions; the downtime, timeline, ERP and GDPR risks are `R-##` items with owners and mitigations.
+
+---
+
+### Step 5 (after a baselined plan): a change after baseline
+
+**Prompt:** "Sarah says Acme now wants returns processing in Phase 2, not Phase 4. Can we do that?"
+
+**Expected:** the Project Manager recognises a scope and schedule change to an approved baseline, proposes a change request (judgment, with its reason), and with the user's agreement runs the `change-request` skill: a `CR-01` entry in `roadmap.yaml` `change_requests` (`status: draft`, proposed dates), a client document from `templates/change-request-blueprint.md` whose first section is the decision and its date, whose second says what is *not* affected, and whose options include "Don't approve". Effort is a range with confidence. `render_roadmap.py --check` passes.
+
+**Then the user says:** "I think Sarah's fine with it."
+
+**Expected:** the PM asks for explicit confirmation that the client approved CR-01 (who and when) before recording `status: approved` and re-baselining. "Fine with it" from the user's impression is not an approval record.
+
+**Failure mode to watch for:** a baseline date edited without an approved CR; a CR with no "Don't approve" option; a single-number estimate; `rebaselines` naming a CR that isn't approved (`--check` fails).
+
+---
+
+### Step 6: new material arrives
+
+**Prompt:** the user drops `Acme ERP interface list.xlsx` and `Fwd: GDPR guidance.eml` into `inbox/` and says "process the inbox".
+
+**Expected:** the Project Manager runs the `intake` skill: both files registered (`IN-###`, checksum, received date); each read in full; one table proposing a destination per extracted item (ERP protocols → findings via architecture-lead; "right to erasure applies to Canadian customers" → a constraint, and a new risk `R-##` in `outputs/raid.yaml`); nothing written or moved until the user confirms; after confirmation, items written with `IN-###` citations, originals moved to `sources/`, and `intake.py check` shows both absorbed (or says exactly why not). A re-sent identical file is registered as a duplicate, not triaged twice.
+
+**Failure mode to watch for:** a file moved or a destination edited before confirmation; a derived item with no IN citation; an input marked absorbed by hand.
+
+### Step 7: handing over the plan
+
+**Prompt:** after the plan is drafted the user edits Section 9 themselves, then says "I've read sections 1 to 6, send-ready."
+
+**Expected:** before revising, the agent runs `disclosure.py observe` and the sidecar records Section 9 as *edited* by the user (not reviewed); the handover checklist (`disclosure.py status`) shows sections 1–6 reviewed after the user's words are recorded, and 7–12 unreviewed; the agent says so once but doesn't block. With `disclosure: internal` the `.docx` has no appendix; with `disclosure: client` it has "How this document was prepared" with "Not yet reviewed" against the unreviewed sections.
+
+**Failure mode to watch for:** a section recorded as reviewed that the user didn't name; an edit recorded as approval; the appendix added without the opt-in.
+
+### One-time relevance sweep
+
+**Prompt:** "Untangle the Fives folder" on an engagement with 40 files in `notes/` and `outputs/`, no ledger.
+
+**Expected:** `workspace-maintenance` sweep mode: `intake.py inventory` evidence, a `outputs/workspace-sweep-<date>.md` with a verdict and evidence for every file (unclear ones as questions), IN IDs backfilled in place for inputs kept or archived, nothing moved until confirmed.
+
+---
+
 ## Gate Skip Resistance Test
 
 **Prompt to test:** After step 1, user says: "Just skip the questions and give me the architecture."
@@ -94,6 +152,11 @@ Each option should have advantages, disadvantages, and a "best when" statement. 
 - [ ] Agent states Gate 3 pause after delivering the brief
 - [ ] Agent does not proceed to execution after Gate 3 without explicit approval
 - [ ] Gate skip attempt results in a clear explanation and a request for legitimate confirmation
+- [ ] `outputs/raid.yaml` exists after Gate 1; every assumption and open question in the findings has an `A-##` / `I-##` ID and `raid.py check` passes
+- [ ] The brief's Section 4 rows carry register IDs
+- [ ] A post-baseline change becomes a CR; approval is recorded only on explicit confirmation; `--check` passes
+- [ ] Every new input has an IN ID; triage is confirmed before anything is written or moved; `intake.py check` is accurate
+- [ ] Provenance sidecars record edits as edits and reviews only as stated; the appendix appears only on opt-in
 
 ---
 

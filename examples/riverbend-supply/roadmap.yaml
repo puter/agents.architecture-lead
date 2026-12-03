@@ -98,4 +98,23 @@ deviations:
     response_detail: "Design work moved earlier, in parallel with P3"
     status: new
 
+change_requests:                # CR-## — see templates/roadmap-template.yaml and skills/change-request
+  - id: CR-01
+    title: "Midday refresh for sales leaders"
+    raised: 2027-01-15
+    type: scope                 # schedule | scope | budget
+    from_deviations: []         # DEV-### that led here (none: a client request)
+    from_raid: [A-03]           # RAID items it resolves (A-03 invalidated)
+    status: submitted           # draft | submitted | approved | rejected | withdrawn
+    need_decision_by: 2027-01-29
+    recommended_option: B       # the option Smart Data recommends (CR document section 4)
+    proposed:                   # dates if the option that moves dates (A) is approved; generated tables read this
+      phases:
+        P4: { start: 2027-03-08, end: 2027-03-26 }
+        P5: { start: 2027-03-29, end: 2027-04-09 }
+      milestones: { M4: 2027-03-26, M5: 2027-04-09 }
+    document: change-request-01-2027-01-15.md
+    decided_on:                 # set only when the user says the client decided
+    decided_by:
+
 rebaselines: []                 # - { version: "1.1", date: ..., cr: CR-01, summary: ... }

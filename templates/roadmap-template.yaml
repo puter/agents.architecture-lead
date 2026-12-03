@@ -10,7 +10,12 @@
 # - Any forecast/actual that differs from its baseline by more than
 #   `tolerance_days` must be referenced by a DEV-### entry in `deviations`.
 #   `scripts/render_roadmap.py --check` enforces this.
-# - IDs (O#, P#, M#, DEV-###) are permanent and never reused.
+# - IDs (O#, P#, M#, DEV-###, CR-##) are permanent and never reused.
+# - A deviation with `response: cr_raised` names its change request (`cr: CR-##`),
+#   and every `rebaselines` entry names a CR whose status is `approved`.
+#   A CR is marked approved only when the user says the client approved it.
+# - Risks, assumptions, issues and dependencies live in outputs/raid.yaml
+#   (templates/raid-template.yaml), not here.
 # - Name milestones for the outcome they mark, in terms the client can verify —
 #   not technical components (see templates/writing-for-the-customer.md).
 
@@ -30,6 +35,13 @@ time_tracking:                # optional — where this engagement's work eviden
   folders: ["~/Documents/Projects/Riverbend/outputs"]        # documents and other outputs
   chat_keywords: ["Riverbend", "margin visibility"]          # to find Cowork / Claude chats
   timesheet_project: "RVB-2026-01"                           # the code your timesheet uses
+
+document_template:            # optional — which company Word template client documents use
+  template: templates/smartdata/Smartdata_Word_Template_v1.1.docx   # default when omitted
+  profile: templates/smartdata/template-profile.yaml
+
+disclosure: internal          # internal (default) | client — append the AI usage disclosure
+                              #   ("How this document was prepared") to client documents
 
 style:                        # optional — match the Smart Data template
   colors: {}                  # e.g. { done: "#00334E", deviation: "#E87722" }
@@ -99,4 +111,21 @@ deviations:
     response_detail: "Design work moved earlier, in parallel with P3"
     status: new
 
-rebaselines: []                 # - { version: "1.1", date: ..., cr: CR-01, summary: ... }
+change_requests: []             # one entry per CR-## (change-request skill):
+#  - id: CR-01
+#    title: "..."                       # what is being asked for, in client terms
+#    raised: 2027-01-15
+#    type: schedule                     # schedule | scope | budget
+#    from_deviations: [DEV-003]         # DEV-### that led here
+#    from_raid: [R-05]                  # RAID items it resolves (optional)
+#    status: draft                      # draft | submitted | approved | rejected | withdrawn
+#    need_decision_by: 2027-01-29
+#    recommended_option: A
+#    proposed:                          # the dates if approved; render_roadmap.py --cr-table / --mode cr read this
+#      phases: { P3: { start: 2027-02-08, end: 2027-03-12 } }
+#      milestones: { M3: 2027-03-12 }
+#    document: outputs/changes/CR-01-<slug>.md
+#    decided_on:                        # only when the user says the client decided
+#    decided_by:
+
+rebaselines: []                 # - { version: "1.1", date: ..., cr: CR-01, summary: ... }  (CR must be approved)

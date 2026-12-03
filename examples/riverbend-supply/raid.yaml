@@ -1,0 +1,184 @@
+# RAID register — worked example (Riverbend Supply Co., fictional).
+# State as of Progress Update #3, 15 January 2027. In a real engagement this
+# file is outputs/raid.yaml. Schema: templates/raid-template.yaml.
+#
+#   python scripts/raid.py check examples/riverbend-supply/raid.yaml \
+#       --roadmap examples/riverbend-supply/roadmap.yaml --as-of 2027-01-15
+#   python scripts/raid.py table examples/riverbend-supply/raid.yaml update-risks --since 2026-12-18
+
+engagement_id: riverbend-margin
+updated: 2027-01-15
+
+assumptions:
+  - id: A-01
+    statement: "SAP is the only source of sales and cost — online orders already flow into SAP"
+    if_false: "Each extra source adds about 1–2 weeks to O1"
+    outcomes: [O1]
+    source: "practical-planner, gate 1; IN-001"
+    revisit_trigger: "Any order channel found that does not post to SAP"
+    raised: 2026-11-04
+    state: holding
+  - id: A-02
+    statement: "Margin is calculated from SAP standard cost, as Finance confirmed in discovery"
+    if_false: "A different basis (for example actual landed cost) is a scope change"
+    outcomes: [O2]
+    source: "practical-planner, gate 1; IN-001"
+    revisit_trigger: "Finance asks for landed or actual cost in reconciliation reviews"
+    raised: 2026-11-04
+    state: open
+  - id: A-03
+    statement: "Overnight refresh is enough; no one needs figures during the day"
+    if_false: "Intraday figures are a different design and a change request"
+    outcomes: [O3, O5]
+    source: "practical-planner, gate 2"
+    revisit_trigger: "Anyone asks for figures during the trading day"
+    raised: 2026-11-18
+    state: invalidated
+    resolved_by: CR-01        # 13 Jan: Mark Ellison asked for a midday refresh for sales leaders (IN-005)
+  - id: A-04
+    statement: "14 branches; no new branches open during the project"
+    if_false: "Each new branch adds about 2 days"
+    outcomes: [O1, O3]
+    source: "plan; IN-001"
+    revisit_trigger: "An acquisition or branch opening is announced"
+    raised: 2026-12-01
+    state: open
+
+risks:
+  - id: R-01
+    statement: "SAP access takes longer than expected to approve over the holidays"
+    outcomes: [O1, O2]
+    likelihood: M
+    impact: H
+    mitigation: "Access request submitted 2 Dec, before the holiday freeze; weekly check-in with Priya"
+    owner: "Jordan Ames"
+    raised: 2026-12-01
+    source: "plan; freeze dates from IN-002"
+    state: happened
+    became: DEV-001
+    history:
+      - { date: 2026-12-01, change: raised, rating: "M/H" }
+      - { date: 2027-01-08, change: happened, note: "now tracked as DEV-001; risk closed" }
+  - id: R-02
+    statement: "Historical cost data has errors that make some months hard to reconcile"
+    outcomes: [O2]
+    likelihood: M
+    impact: M
+    mitigation: "Start reconciling the oldest months first, so problems surface early"
+    owner: "Data architect"
+    raised: 2026-12-01
+    source: "plan"
+    state: open
+    history:
+      - { date: 2026-12-01, change: raised, rating: "M/M" }
+  - id: R-03
+    statement: "Controller's availability is squeezed by month-end close"
+    outcomes: [O2]
+    likelihood: H
+    impact: M
+    mitigation: "Ask Luis now whether he can review in the week of 1 March (Decision 2)"
+    owner: "Jordan Ames"
+    raised: 2026-12-01
+    source: "plan"
+    state: open
+    history:
+      - { date: 2026-12-01, change: raised, rating: "L/M" }
+      - { date: 2027-01-08, change: rating, rating: "Low → High", note: "M3 now falls in February close week" }
+  - id: R-04
+    statement: "Branch managers don't build the dashboard into their routine"
+    outcomes: [O3]
+    likelihood: M
+    impact: H
+    mitigation: "Pilot managers co-design it; Mark sponsors adoption; usage tracked after go-live"
+    owner: "Mark Ellison"
+    raised: 2026-12-01
+    source: "plan"
+    state: open
+    history:
+      - { date: 2026-12-01, change: raised, rating: "M/H" }
+  - id: R-05
+    statement: "Some sales can't be credited to a branch"
+    outcomes: [O3]
+    likelihood: M
+    impact: M
+    mitigation: "Decision 1: Riverbend chooses the drop-ship attribution rule"
+    owner: "Mark Ellison"
+    raised: 2027-01-12
+    source: "IN-004; status-2027-01-15"
+    state: open
+    history:
+      - { date: 2027-01-12, change: raised, rating: "Medium", note: "drop-ships, about 6% of sales" }
+
+issues:
+  - id: I-01
+    statement: "No rule yet for which branch a drop-shipped order belongs to"
+    kind: question
+    outcomes: [O3]
+    severity: M
+    owner: "Mark Ellison"
+    unblock: "Riverbend chooses: the branch that took the order, or the branch nearest the customer"
+    need_by: 2027-01-22
+    raised: 2027-01-12
+    source: "IN-004"
+    from_risk: R-05
+    state: open
+    ask:
+      text: "How should a drop-shipped order count toward branch margin?"
+      why: "About 6% of sales; without a rule, branch managers' daily view (O3) launches with drop-ships shown as 'unassigned'"
+      who: "Mark Ellison, with Dana Whitaker"
+
+dependencies:
+  - id: DEP-01
+    provider: "Riverbend IT"
+    what: "Project accounts"
+    unlocks: [P1]
+    need_by: 2026-12-04
+    actual: 2026-12-03
+    if_late: "Whole plan shifts day for day"
+    raised: 2026-12-01
+    source: "plan"
+    state: met
+  - id: DEP-02
+    provider: "Riverbend IT"
+    what: "Read-only SAP access"
+    unlocks: [O1, M2, M3]
+    need_by: 2026-12-28
+    actual: 2027-01-06
+    if_late: "The single source of daily data (O1) and Finance sign-off (M3) shift day for day"
+    raised: 2026-12-01
+    source: "plan; met per IN-003"
+    state: met
+    dev: DEV-001
+  - id: DEP-03
+    provider: "Luis Ortega, Controller"
+    what: "Reconciliation reviews and sign-off"
+    unlocks: [M3]
+    need_by: 2027-02-15
+    if_late: "Finance sign-off (M3) shifts to his next available week"
+    raised: 2026-12-01
+    source: "plan"
+    state: pending
+    ask:
+      text: "Can Luis review the reconciliation during the week of 1 March?"
+      why: "M3 now falls in February close week; if not, sign-off moves to 12 March and go-live keeps three weeks' margin instead of four"
+      who: "Luis Ortega"
+      need_by: 2027-01-22
+  - id: DEP-04
+    provider: "Mark Ellison"
+    what: "Three pilot branch managers"
+    unlocks: [M4]
+    need_by: 2027-03-01
+    actual: 2027-01-14
+    if_late: "Dashboards are designed without manager input — higher risk of poor adoption"
+    raised: 2026-12-01
+    source: "plan"
+    state: met
+  - id: DEP-05
+    provider: "Riverbend IT"
+    what: "Two IT staff for handover"
+    unlocks: [O6, M5]
+    need_by: 2027-03-22
+    if_late: "Riverbend can't run it alone at go-live; extended support needed"
+    raised: 2026-12-01
+    source: "plan"
+    state: pending

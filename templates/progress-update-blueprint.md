@@ -96,13 +96,13 @@ Rules:
 
 ## 5. Decisions and Actions We Need From You
 
-*Business decisions and client actions only — each with why it matters in outcome terms and what slips if it's late.*
+*Business decisions and client actions only — each with why it matters in outcome terms and what slips if it's late. Generated from the `ask:` blocks in the RAID register: `render_roadmap.py ... --raid-table asks`.*
 
 | # | Decision / action | Why it matters | Needed by | Who |
 |---|-------------------|----------------|-----------|-----|
 | | | [which outcome or milestone it unlocks or protects] | | |
 
-- Any change request awaiting approval goes here with a one-line summary of what changes for the client.
+- Any change request awaiting approval goes here with a one-line summary of what changes for the client and the decision date; the CR itself is a separate document (`templates/change-request-blueprint.md`).
 
 ## 6. This Period and Next
 
@@ -114,7 +114,7 @@ Rules:
 
 ## 7. Risks to Watch
 
-*Changes only — new risks, ratings that moved, risks that became issues, risks closed. Each stated as the outcome it threatens.*
+*Changes only — new risks, ratings that moved, risks that became issues, risks closed. Each stated as the outcome it threatens. Generated from the register's risk `history`: `render_roadmap.py ... --raid-table update-risks --since <previous report date>`.*
 
 | ID | What could affect an outcome | Outcome | Change this period | Rating | What we're doing | Owner |
 |----|-------------------------------|------------|--------------------|--------|------------------|-------|

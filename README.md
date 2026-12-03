@@ -25,12 +25,19 @@ Each engagement lives in its own project folder with these subfolders:
 
 ```
 <project>/
-  notes/                      # input: drop raw, unformatted discovery notes here (any number of files)
+  inbox/                      # input: drop anything new here — notes, emails, SOWs, policies, spreadsheets.
+                               #   The intake skill gives each file an IN-### ID and triages it.
+  sources/                    # permanent store of triaged originals, sources/IN-###-<name> (never moves)
+  notes/                      # input (legacy path): raw, unformatted discovery notes
   reference/                  # input: standing docs that constrain the whole engagement (compliance
                                #   policy, security standards, approved-vendor lists) — read throughout
   outputs/                    # output: discovery-findings.md, decision-brief.md, decision-brief.docx,
                                #   estimate.md, security-matrix.md, fabric-workspace-matrix.md,
-                               #   adrs/ADR-NNN-*.md
+                               #   adrs/ADR-NNN-*.md, raid.yaml (the RAID register, from Gate 1),
+                               #   and a <doc>.provenance.yaml beside each client document
+  outputs/raid/               # output: raid-log.md, the internal RAID log rendered from raid.yaml
+  outputs/intake/             # output: ledger.yaml — every input, what it fed, absorbed or not
+  outputs/changes/            # output: change requests, CR-##-<slug>.md / .docx
   outputs/diagrams/           # output: every diagram the Cartographer produces, plus master-map.md —
                                #   the living index of all of them
   outputs/status/             # output: the Project Manager's weekly close-outs, status-YYYY-MM-DD.md
@@ -63,6 +70,10 @@ The Lead checks `notes/` and `reference/` at the start of an engagement and inge
 - Keeps a living knowledge library per engagement in the Open Knowledge Format (OKF v0.3) — outcomes, plan, decisions, deviations, risks, systems, definitions and lessons, each sourced and dated — maintained unattended by the Librarian after every gate, plan baseline, progress update and close-out, and queryable by people and the other agents with trust and freshness on every answer
 - Recaps your week for timesheets: reads Cowork chat history, documents created, session transcripts and git commits, and gives, for each day, total estimated hours and a one-line note of the work done toward the plan's outcomes — ready to paste into a time-entry app
 - Builds a client-facing project plan with a visual roadmap, locks it as the baseline on client approval, and issues weekly/biweekly progress updates that show where the project is on that roadmap — with every deviation from the baseline called out in a register and drawn on the roadmap. Both documents are instantiated in the Smart Data Word template and written to a hard customer-outcome standard: outcomes — what the business can now do — first, technical detail only to explain why an outcome is or isn't available
+- Keeps one RAID register (`outputs/raid.yaml`) from Gate 1: every risk, assumption, issue and dependency has a permanent ID, the brief's, plan's and progress updates' RAID tables are generated from it, and `--check` fails on an open risk with no owner, a late dependency with no deviation, or an invalidated assumption with no change request
+- Raises client change requests (`CR-##`) from deviations, invalidated assumptions or client asks: decision first, what is *not* affected, options including "don't approve", effort as a range; approval recorded only on the user's word, then a logged re-baseline
+- Registers every input with an `IN-###` ID as it lands in `inbox/`, proposes where each item it contains belongs, writes and moves nothing until you confirm, keeps originals in a permanent `sources/` store, and computes whether each input is fully absorbed — plus a one-time relevance sweep for a cluttered engagement
+- Records how every client document was prepared — which agent drafted each section, from what, which sections a person edited and which they said they reviewed — and adds a plain "How this document was prepared" appendix only when the engagement opts in
 - Produces a security matrix and, for Microsoft Fabric engagements, a workspace matrix, alongside the Cartographer's corresponding diagrams
 - Keeps the project folder tidy as the engagement matures — the workspace-maintenance skill proposes archiving stale notes and superseded drafts, never deleting, never without confirmation
 - Stops at three hard gates and refuses to proceed without user confirmation
@@ -117,13 +128,20 @@ skills/
   library-sync/SKILL.md                    # Bring the engagement library up to date; validate; log
   okf-generate/, okf-consume/              # Official OKF v0.3 skills (Apache-2.0, see third_party/okf/)
   progress-update/SKILL.md                 # Client progress update against the baseline, deviations
+  raid-log/SKILL.md                        # RAID register: risks, assumptions, issues, dependencies; checks, tables
+  change-request/SKILL.md                  # Client change request (CR-##) and the decision/re-baseline that follows
+  intake/SKILL.md                          # Inbox → IN-### register → confirmed triage → sources/ store → absorbed
 scripts/
-  render_roadmap.py                        # Renders plan / status / compact-strip roadmaps and milestone table from
-                                           #   roadmap.yaml; --check flags undocumented slips
+  render_roadmap.py                        # Renders plan / status / compact-strip / CR roadmaps, milestone, RAID and CR
+                                           #   tables from roadmap.yaml; --check flags undocumented slips, CR and RAID problems
   inspect_template.py                      # Reads a Word template: styles, components, cover, header/footer
-  build_docx.py                            # Builds a .docx from blueprint Markdown by cloning template components
+  build_docx.py                            # Builds a .docx from blueprint Markdown by cloning template components;
+                                           #   fills cover/footer fields (--set, cover_map), refuses unfilled placeholders
   gather_activity.py                       # Week's evidence (commits, files, transcripts, chats) → sessions, hours
-  okf_sync.py                              # roadmap.yaml → OKF outcome/phase/milestone/deviation concepts; index, log, check
+  okf_sync.py                              # roadmap.yaml, raid.yaml, intake ledger → OKF concepts; index, log, check
+  raid.py                                  # RAID register: check, generated tables, internal log, next ID
+  intake.py                                # Intake: register, route, confirm, store, check absorbed, resolve, inventory
+  disclosure.py                            # Provenance sidecars: stamp, observe edits, record reviews, appendix
 templates/
   discovery-findings.md                    # Blank findings template
   adr-template.md                          # Blank ADR template
@@ -138,11 +156,17 @@ templates/
   writing-for-the-customer.md              # Hard standard: outcome-first client writing
   library-types.md                         # Engagement library content model on top of OKF: layout, types, keys
   time-recap-template.md                   # Weekly time recap: per day, total hours + one note
-  roadmap-template.yaml                    # roadmap.yaml schema with a worked example
+  roadmap-template.yaml                    # roadmap.yaml schema with a worked example (incl. change_requests)
+  raid-template.yaml                       # outputs/raid.yaml schema and rules
+  change-request-blueprint.md              # Outline for a client change request
+  intake-ledger-template.yaml              # outputs/intake/ledger.yaml schema
+  provenance-template.yaml                 # <doc>.provenance.yaml schema (AI usage disclosure)
   smartdata/                               # Smart Data Word template, its profile and inspection report
 examples/
-  riverbend-supply/                        # Fictional worked example: full plan, progress update #3,
-                                           #   roadmap.yaml and rendered visuals
+  riverbend-supply/                        # Fictional worked example: full plan, progress update #3, CR-01,
+                                           #   roadmap.yaml, raid.yaml, intake ledger, provenance sidecar, library
+docs/
+  transparency-and-intake-plan.md          # Design record for RAID, change requests, intake and disclosure
 tests/
   scenario-acme-retail.md                  # Fictional engagement test: gate stop verification
 ```
@@ -157,7 +181,9 @@ tests/
 5. When the client approves, tell the Lead. The engagement is now execution-ready.
 6. Ask the Project Manager to "build the project plan." It turns the brief's phasing and the estimate into `outputs/plan/roadmap.yaml`, a roadmap visual, and a plan in the Smart Data template. When the client approves the plan, tell the Project Manager — it locks the plan as Baseline v1.0.
 7. Any time during the engagement — not gated — ask the Project Manager to "close out the week." It writes `outputs/status/status-YYYY-MM-DD.md`, updates the rollup log, and runs a workspace-maintenance pass to keep `notes/`, `outputs/`, and `outputs/diagrams/` from accumulating stale material.
-8. On the plan's reporting cadence, ask for a "progress update." The Project Manager updates forecasts and actuals, logs every departure from the baseline as a `DEV-###` deviation, renders the "where we are" roadmap, and produces the client-facing update in the Smart Data template. If a deviation can't be absorbed, it raises a change request; once the client approves it, the plan is re-baselined and the change is logged.
+8. On the plan's reporting cadence, ask for a "progress update." The Project Manager updates forecasts and actuals, logs every departure from the baseline as a `DEV-###` deviation, reconciles the RAID register, renders the "where we are" roadmap, and produces the client-facing update in the Smart Data template. If a deviation can't be absorbed, or the client asks for something new, it raises a change request (`/change-request`); once you tell it the client approved, the plan is re-baselined and the change is logged.
+9. Whenever new material arrives, drop it in `inbox/` and say "process the inbox" (`/intake`). Confirm the proposed destinations in one pass; originals move to `sources/`.
+10. When a client document is handed to you, it comes with a section checklist. Tell the agent in plain words what you reviewed; it records exactly that. Set `disclosure: client` in `roadmap.yaml` if the client should see how documents were prepared.
 
 ## Skills
 
@@ -174,6 +200,9 @@ tests/
 | Smart Data Document | `/smartdata-document` |
 | Time Recap | `/time-recap` |
 | Library Sync | `/library-sync` |
+| RAID Log | `/raid-log` |
+| Change Request | `/change-request` |
+| Intake | `/intake` |
 
 The Cartographer, Skeptic, Practical Planner, and Project Manager don't have slash-invoked skills of their own (except workspace-maintenance, which the Project Manager also runs automatically) — they're full agents dispatched internally by the Lead, not something you call directly. `project-manager` is the one agent you can also address directly, outside the `Task` dispatch pattern, for close-outs and ad hoc estimates.
 

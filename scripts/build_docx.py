@@ -17,7 +17,25 @@ How it works
   2. Rebuilds the document from Markdown by cloning those prototypes and
      filling them, and by applying the template's named styles (title block,
      headings, body, caption, quote, callouts, inline code).
-  3. Replaces footer placeholders (e.g. "[Document Title]").
+  3. Fills fields: footer placeholders (e.g. "[Document Title]" from
+     front matter, via the profile's `footer_placeholders`), and cover fields
+     named in the profile's `cover_map` (field -> front-matter key) or given
+     with --set "Field=value". A field is a [Bracketed], {{Braced}} or
+     «Merge» placeholder, or a Word content control whose title/tag is the
+     field name, anywhere in the kept cover, headers or footers.
+  4. Checks the result: fails (exit 3) if a placeholder the profile knows
+     about is still unfilled, or if the Markdown carries a "WORKED EXAMPLE"
+     callout (pass --skip-example-banner only when building the plugin's
+     worked examples). Other bracketed text that looks like a placeholder is
+     reported as a warning.
+
+Cover pages
+  With `keep_cover: true` in the profile, everything in the template body up
+  to and including the first page break is kept (and filled) instead of
+  cleared; the document starts on the next page. The title block's byline,
+  title and subtitle are then skipped (the cover carries them); the
+  document-control table is still emitted. Smart Data's template has no
+  separate cover, so its profile leaves keep_cover off.
 
 Markdown conventions
   Front matter (YAML between leading --- lines):
@@ -34,6 +52,7 @@ Markdown conventions
   > [!WARNING] Title          -> warning callout
   > text                      -> pull-quote
   <!-- pagebreak -->          -> page break
+  <!-- any other comment -->  -> skipped (disclosure markers, <!-- source: IN-007 --> tags)
   ---                         -> ignored
 
 Requires: python-docx, pyyaml.
@@ -54,6 +73,7 @@ from docx.oxml.ns import qn
 from docx.shared import Emu
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+PLACEHOLDER = re.compile(r"\[[^\]\[]{2,40}\]|\{\{[^}]{1,40}\}\}|«[^»]{1,40}»")
 INLINE = re.compile(r"(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)")
 
 
@@ -126,16 +146,17 @@ def set_cell_width(tc, twips):
 
 # --------------------------------------------------------------- builder ---
 class Builder:
-    def __init__(self, template, profile, md_dir):
+    def __init__(self, template, profile, md_dir, sets=None):
         self.doc = Document(str(template))
         self.p = profile
         self.md_dir = md_dir
+        self.sets = dict(sets or {})
         self.body = self.doc.element.body
         self.sid = {k: style_id(self.doc, v) for k, v in (profile.get("styles") or {}).items()}
         if not self.sid.get("body"):
             self.sid["body"] = style_id(self.doc, "Normal")
-        sec = self.doc.sections[-1]
-        self.width_emu = int(sec.page_width - sec.left_margin - sec.right_margin)
+        # narrowest section wins, so a picture never overflows a portrait section
+        self.width_emu = min(int(sc.page_width - sc.left_margin - sc.right_margin) for sc in self.doc.sections)
         self.width_tw = int(self.width_emu / 635)
         self.fig = 0
         self.fm = {}
@@ -167,8 +188,18 @@ class Builder:
         self.sect = self.body.find(W + "sectPr")
 
     def _clear_body(self):
+        keep = set()
+        if self.p.get("keep_cover"):
+            for child in list(self.body):
+                keep.add(child)
+                brk = any(b.get(W + "type") == "page" for b in child.iter(W + "br"))
+                if brk or child.find(f"{W}pPr/{W}sectPr") is not None:
+                    break
+            else:
+                keep = set()  # no page break: there is no separate cover to keep
+        self.kept_cover = bool(keep)
         for child in list(self.body):
-            if child.tag != W + "sectPr":
+            if child.tag != W + "sectPr" and child not in keep:
                 self.body.remove(child)
 
     # ---- emit ---------------------------------------------------------------
@@ -224,11 +255,12 @@ class Builder:
         b.set(qn("w:type"), "page"); r.append(b); p.append(r); self.emit(p)
 
     def title_block(self, fm):
-        for key in ("byline", "title", "subtitle"):
-            if fm.get(key):
-                self.para(str(fm[key]), key)
-        if self.sid.get("rule"):
-            self.emit(new_para(self.sid["rule"]))
+        if not self.kept_cover:
+            for key in ("byline", "title", "subtitle"):
+                if fm.get(key):
+                    self.para(str(fm[key]), key)
+            if self.sid.get("rule"):
+                self.emit(new_para(self.sid["rule"]))
         if fm.get("doc_control") and self.doc_control_proto is not None:
             rows = [["Field", "Value"]] + [[str(k), str(v)] for k, v in fm["doc_control"].items()]
             self._table_from_proto(self.doc_control_proto, rows, header=True, widths=[0.28, 0.72])
@@ -364,6 +396,8 @@ class Builder:
                 i += 1; prev = None; continue
             if s == "<!-- pagebreak -->":
                 self.page_break(); i += 1; continue
+            if s.startswith("<!--") and s.endswith("-->"):
+                i += 1; continue  # markers and source tags (<!-- IN-007 -->) never print
             mh = re.match(r"(#{1,4})\s+(.*)", s)
             if mh:
                 self._keep(self.para(mh.group(2), {1: "h1", 2: "h1", 3: "h2", 4: "h3"}[len(mh.group(1))]))
@@ -401,19 +435,95 @@ class Builder:
                 prev = kind; i += 1; continue
             self.para(re.sub(r"(\s{2,}|\\)$", "", s)); prev = None; i += 1
 
-    def finish(self, out):
-        mapping = {ph: str(self.fm[key]) for ph, key in (self.p.get("footer_placeholders") or {}).items()
-                   if self.fm.get(key)}
+    # ---- fields ---------------------------------------------------------------
+    def _parts(self):
+        """Body (the kept cover lives there), then every header and footer of every section."""
+        yield self.body
+        seen = set()
         for sec in self.doc.sections:
-            for part in (sec.header, sec.footer, sec.first_page_header, sec.first_page_footer):
+            for name in ("header", "footer", "first_page_header", "first_page_footer",
+                         "even_page_header", "even_page_footer"):
                 try:
+                    part = getattr(sec, name)
+                    if part.is_linked_to_previous and name not in ("header", "footer"):
+                        continue
                     el = part._element
                 except Exception:
                     continue
-                for t in el.iter(W + "t"):
-                    for k, v in mapping.items():
-                        if t.text and k in t.text:
-                            t.text = t.text.replace(k, v)
+                if id(el) not in seen:
+                    seen.add(id(el)); yield el
+
+    def field_values(self):
+        vals = {}
+        for field, key in (self.p.get("cover_map") or {}).items():
+            v = self.fm.get(key) if key in self.fm else (self.fm.get("doc_control") or {}).get(key)
+            if v not in (None, ""):
+                vals[str(field)] = str(v)
+        vals.update(self.sets)
+        return vals
+
+    def fill_fields(self):
+        vals = self.field_values()
+        literal = {ph: str(self.fm[key]) for ph, key in (self.p.get("footer_placeholders") or {}).items()
+                   if self.fm.get(key)}
+        for f, v in vals.items():
+            for form in (f"[{f}]", f"{{{{{f}}}}}", f"«{f}»"):
+                literal.setdefault(form, v)
+        filled = set()
+        for root in self._parts():
+            # content controls named by title (alias) or tag
+            for sdt in root.iter(W + "sdt"):
+                pr = sdt.find(W + "sdtPr")
+                if pr is None:
+                    continue
+                names = [e.get(W + "val") for e in (pr.find(W + "alias"), pr.find(W + "tag")) if e is not None]
+                hit = next((n for n in names if n in vals), None)
+                content = sdt.find(W + "sdtContent")
+                if not hit or content is None:
+                    continue
+                ts = list(content.iter(W + "t"))
+                if ts:
+                    ts[0].text = vals[hit]
+                    for t in ts[1:]:
+                        t.text = ""
+                ph = pr.find(W + "showingPlcHdr")
+                if ph is not None:
+                    pr.remove(ph)
+                filled.add(hit)
+            # placeholders, even when Word split them across runs
+            for p in root.iter(W + "p"):
+                ts = list(p.iter(W + "t"))
+                text = "".join(t.text or "" for t in ts)
+                if not any(k in text for k in literal):
+                    continue
+                for k, v in literal.items():
+                    if k in text:
+                        text = text.replace(k, v); filled.add(k)
+                ts[0].text = text
+                ts[0].set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+                for t in ts[1:]:
+                    t.text = ""
+        return filled
+
+    def leftover(self):
+        """(known, other) placeholder texts still in the document."""
+        known_names = set(self.p.get("cover_fields") or []) | set((self.p.get("cover_map") or {}).keys())
+        known_literals = set((self.p.get("footer_placeholders") or {}).keys())
+        known, other = set(), set()
+        for root in self._parts():
+            for p in root.iter(W + "p"):
+                text = "".join(t.text or "" for t in p.iter(W + "t"))
+                for m in PLACEHOLDER.findall(text):
+                    (known if (m in known_literals or m.strip("[]{}«»") in known_names) else other).add(m)
+            for sdt in root.iter(W + "sdt"):
+                pr = sdt.find(W + "sdtPr")
+                if pr is not None and pr.find(W + "showingPlcHdr") is not None:
+                    alias = pr.find(W + "alias")
+                    known.add(f"content control '{alias.get(W + 'val') if alias is not None else '?'}'")
+        return sorted(known), sorted(other)
+
+    def finish(self, out):
+        self.fill_fields()
         out.parent.mkdir(parents=True, exist_ok=True)
         self.doc.save(str(out))
 
@@ -424,11 +534,35 @@ def main():
     ap.add_argument("--template", type=Path, required=True)
     ap.add_argument("--profile", type=Path, required=True)
     ap.add_argument("-o", "--out", type=Path, required=True)
+    ap.add_argument("--set", action="append", default=[], metavar="FIELD=VALUE",
+                    help="fill a cover field / placeholder / content control (repeatable); overrides cover_map")
+    ap.add_argument("--skip-example-banner", action="store_true",
+                    help="allow a 'WORKED EXAMPLE' callout (the plugin's own worked examples only)")
     args = ap.parse_args()
     profile = yaml.safe_load(args.profile.read_text()) or {}
-    b = Builder(args.template, profile, args.markdown.parent)
-    b.build(args.markdown.read_text())
+    sets = {}
+    for kv in args.set:
+        if "=" not in kv:
+            ap.error(f"--set expects FIELD=VALUE, got {kv!r}")
+        k, v = kv.split("=", 1)
+        sets[k.strip()] = v
+    md = args.markdown.read_text()
+    if re.search(r"^>\s*\[!(NOTE|INFO|TIP|WARNING|IMPORTANT|CAUTION)\]\s*WORKED EXAMPLE", md, re.M | re.I) \
+            and not args.skip_example_banner:
+        print("ERROR: the document carries a WORKED EXAMPLE banner. Remove it from a real client document, "
+              "or pass --skip-example-banner when building one of the plugin's worked examples.", file=sys.stderr)
+        return 3
+    b = Builder(args.template, profile, args.markdown.parent, sets)
+    b.build(md)
     b.finish(args.out)
+    known, other = b.leftover()
+    for o in other:
+        print(f"warning: text that looks like a placeholder is still in the document: {o}", file=sys.stderr)
+    if known:
+        print("ERROR: template fields left unfilled: " + ", ".join(known) +
+              ". Fill them through cover_map / front matter or --set.", file=sys.stderr)
+        print(f"Wrote {args.out} (not ready to send)")
+        return 3
     print(f"Wrote {args.out}")
     return 0
 

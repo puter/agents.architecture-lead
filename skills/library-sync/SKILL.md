@@ -26,7 +26,25 @@ python scripts/okf_sync.py roadmap <project>/outputs/plan/roadmap.yaml <project>
     --producer "<your actor>"
 ```
 
-Deterministic. It creates/updates Outcome, Phase, Milestone, Deviation and Plan Baseline concepts, keeps every key and line it doesn't own (including `verified` history and text below its markers), advances `generated.at` only when meaning changes, deprecates items that left the roadmap, sets `status: draft` while the plan isn't approved, sets `stale_after` from `reporting.next_report`, regenerates indexes and logs the change. Skip if there's no roadmap yet (pre-Gate 3).
+Deterministic. It creates/updates Outcome, Phase, Milestone, Deviation, Change Request and Plan Baseline concepts, keeps every key and line it doesn't own (including `verified` history and text below its markers), advances `generated.at` only when meaning changes, deprecates items that left the roadmap, sets `status: draft` while the plan isn't approved, sets `stale_after` from `reporting.next_report`, regenerates indexes and logs the change. Skip if there's no roadmap yet (pre-Gate 3).
+
+## Step 1b — RAID register → risk, assumption, issue and dependency concepts
+
+```bash
+python scripts/okf_sync.py raid <project>/outputs/raid.yaml <project>/library \
+    --producer "<your actor>" [--roadmap <project>/outputs/plan/roadmap.yaml]
+```
+
+Deterministic, same guarantees as Step 1. One concept per `R-##` (`risks/`), `A-##` and `DEP-##` (`assumptions/`) and `I-##` (`issues/`). If a concept with the same `x-sd-id` already exists (one you wrote by hand before the register existed) it's updated in place: the generated block goes on top and your text below it survives. Open items get `stale_after` from the roadmap's reporting cadence. Runs from Gate 1 on; pass `--roadmap` once a roadmap exists. Don't write Risk, Assumption, Issue or Dependency concepts by hand when the register exists: change the register.
+
+## Step 1c — Intake ledger → input concepts
+
+```bash
+python scripts/okf_sync.py intake <project>/outputs/intake/ledger.yaml <project>/library \
+    --producer "<your actor>" --project <project>
+```
+
+One `Input` concept per `IN-###` under `inputs/`: what it was, where it is now, what it fed (linked to the concepts it became), and whether it's absorbed (computed by `intake.py`). Skip if the engagement has no ledger.
 
 ## Step 2 — Documents → knowledge
 
@@ -37,9 +55,10 @@ For each engagement document new or changed since the sync point, update the con
 | `outputs/discovery-findings.md` | Engagement (problem, scope), Stakeholders, Assumptions, Source Systems, Definitions |
 | `outputs/decision-brief.md` | Decision Brief, Architecture Options (rejected alternatives, `x-sd-state: rejected`), Risks |
 | `outputs/adrs/ADR-*.md` | Decision (one per ADR; superseded ADR → `deprecated` + `superseded_by`) |
-| `outputs/plan/project-plan.md` | Engagement, Stakeholders (roles, sign-offs), Risks, Assumptions, Dependencies, Definitions (scope terms) |
-| `outputs/updates/progress-update-*.md` | Progress Report; Risk changes; Change Requests; new Definitions or system facts from the appendix; Lessons from deviations |
-| `outputs/status/status-*.md` | Risk and dependency changes; blockers that became knowledge (e.g. an access process) |
+| `outputs/plan/project-plan.md` | Engagement, Stakeholders (roles, sign-offs), Definitions (scope terms); risks, assumptions and dependencies come from the register (Step 1b) |
+| `outputs/updates/progress-update-*.md` | Progress Report; new Definitions or system facts from the appendix; Lessons from deviations; context paragraphs below the generated block of Risk and Change Request concepts |
+| `outputs/changes/CR-*.md` | Context below the Change Request concept's generated block: why, options considered, the decision (never hours or cost) |
+| `outputs/status/status-*.md` | Blockers that became knowledge (e.g. an access process); RAID changes come from the register |
 | `outputs/diagrams/master-map.md`, matrices | Architecture concepts (link the diagram asset or `project://` path) |
 | `reference/*` | Reference concepts for standing policies and standards (summarise; cite; don't copy wholesale) |
 

@@ -1,0 +1,130 @@
+# Worked example (fictional). Provenance sidecar (AI usage disclosure). Schema: templates/provenance-template.yaml.
+# Written by scripts/disclosure.py; `reviews` only when a person said so.
+document: progress-update-03-2027-01-15.md
+kind: progress-update
+review_mode: document
+created: '2027-01-15T13:02:00Z'
+sections:
+- id: 1-at-a-glance
+  heading: 1. At a Glance
+  drafted_by: project-manager
+  hash: 45a62c9936e1
+  inputs:
+  - project://outputs/plan/roadmap.yaml
+  - project://outputs/raid.yaml
+  - project://outputs/status/status-2027-01-15.md
+- id: 2-outcomes-where-you-stand
+  heading: 2. Outcomes — Where You Stand
+  drafted_by: project-manager
+  hash: dcbccce83047
+  inputs:
+  - project://outputs/plan/roadmap.yaml
+  - project://outputs/raid.yaml
+  - project://outputs/status/status-2027-01-15.md
+- id: 3-what-has-changed-from-the-plan
+  heading: 3. What Has Changed From the Plan
+  drafted_by: project-manager
+  hash: 16c540c23d7e
+  inputs:
+  - IN-003
+  - IN-004
+  - project://outputs/plan/roadmap.yaml
+  - project://outputs/raid.yaml
+  - project://outputs/status/status-2027-01-15.md
+  concepts:
+  - concept: changes/DEV-001-single-source-of-daily-data-o1.md
+    trust: unverified
+    status: stable
+    freshness: fresh until 2027-02-01
+  - concept: risks/R-05-sales-cant-be-credited-to-branch.md
+    trust: unverified
+    status: stable
+    freshness: fresh until 2027-02-01
+- id: 4-milestones
+  heading: 4. Milestones
+  drafted_by: project-manager
+  hash: 1248aad66f1a
+  inputs:
+  - project://outputs/plan/roadmap.yaml
+  - project://outputs/raid.yaml
+  - project://outputs/status/status-2027-01-15.md
+- id: 5-decisions-and-actions-we-need-from-you
+  heading: 5. Decisions and Actions We Need From You
+  drafted_by: project-manager
+  hash: 5fca38343dd4
+  inputs:
+  - project://outputs/plan/roadmap.yaml
+  - project://outputs/raid.yaml
+  - project://outputs/status/status-2027-01-15.md
+- id: 6-this-period-and-next
+  heading: 6. This Period and Next
+  drafted_by: project-manager
+  hash: 9ea5207d139f
+  inputs:
+  - project://outputs/plan/roadmap.yaml
+  - project://outputs/raid.yaml
+  - project://outputs/status/status-2027-01-15.md
+- id: 7-risks-to-watch
+  heading: 7. Risks to Watch
+  drafted_by: project-manager
+  hash: 2b555e4294c8
+  inputs:
+  - IN-003
+  - IN-004
+  - project://outputs/plan/roadmap.yaml
+  - project://outputs/raid.yaml
+  - project://outputs/status/status-2027-01-15.md
+  concepts:
+  - concept: changes/DEV-001-single-source-of-daily-data-o1.md
+    trust: unverified
+    status: stable
+    freshness: fresh until 2027-02-01
+  - concept: risks/R-05-sales-cant-be-credited-to-branch.md
+    trust: unverified
+    status: stable
+    freshness: fresh until 2027-02-01
+- id: 8-budget
+  heading: 8. Budget
+  drafted_by: project-manager
+  hash: 07773323bf90
+  inputs:
+  - project://outputs/plan/roadmap.yaml
+  - project://outputs/raid.yaml
+  - project://outputs/status/status-2027-01-15.md
+- id: appendix
+  heading: Appendix
+  drafted_by: project-manager
+  hash: ac3e434ab6fe
+  inputs:
+  - project://outputs/plan/roadmap.yaml
+  - project://outputs/raid.yaml
+  - project://outputs/status/status-2027-01-15.md
+events:
+- at: '2027-01-15T13:02:00Z'
+  kind: drafted
+  by: project-manager
+  sections:
+  - 1-at-a-glance
+  - 2-outcomes-where-you-stand
+  - 3-what-has-changed-from-the-plan
+  - 4-milestones
+  - 5-decisions-and-actions-we-need-from-you
+  - 6-this-period-and-next
+  - 7-risks-to-watch
+  - 8-budget
+  - appendix
+- at: '2027-01-15T15:41:00Z'
+  kind: edited
+  by: Jordan Ames
+  sections:
+  - 6-this-period-and-next
+  note: changed since the agent's last draft; recorded as an edit, not a review
+- at: '2027-01-15T16:35:00Z'
+  kind: sent
+  to: Dana Whitaker
+reviews:
+- at: '2027-01-15T16:30:00Z'
+  by: Jordan Ames
+  kind: reviewed
+  sections: all
+  note: read in full before sending

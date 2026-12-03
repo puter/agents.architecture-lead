@@ -24,7 +24,10 @@
 | `DEP` | Dependency (external or client action) | DEP-02 — Riverbend IT grants SAP read access |
 | `R` | Risk | R-05 — Some cost data can't be tied to a branch |
 | `DEV` | Deviation (used only in progress updates) | DEV-001 |
-| `CR` | Change request / re-baseline | CR-01 |
+| `I` | Issue — a risk or blocker happening now (RAID register; internal and progress updates) | I-01 — No rule yet for drop-shipped orders |
+| `CR` | Change request / re-baseline (`templates/change-request-blueprint.md`) | CR-01 |
+
+`A`, `DEP`, `R` and `I` IDs live in the RAID register, `outputs/raid.yaml`, from Gate 1 onward; the plan uses them, it doesn't mint them.
 
 **Outcome → phase → milestone.** Outcomes are why the client is paying: each is something the business can do once we've delivered it. There is one list — no separate "capabilities" or "benefits"; anything worth calling out is its own outcome. Phases deliver outcomes; milestones mark the moment an outcome becomes true. Every phase and milestone traces to at least one outcome; anything that doesn't is either enabling work (say so plainly) or shouldn't be in the plan.
 
@@ -142,7 +145,7 @@
 
 ## 8. Assumptions and Dependencies
 
-*Framed as "this plan's dates hold if…". Only the ones that would move an outcome's date or the cost.*
+*Framed as "this plan's dates hold if…". Only the ones that would move an outcome's date or the cost. Generated from the RAID register: `python scripts/raid.py table outputs/raid.yaml plan-assumptions`. IDs are the register's.*
 
 | ID | Type | This plan assumes / depends on… | Needed by | If it doesn't hold… |
 |----|------|----------------------------------|-----------|---------------------|
@@ -153,7 +156,7 @@
 
 ## 9. Risks
 
-*Each risk stated as the outcome it threatens.*
+*Each risk stated as the outcome it threatens. Generated from the RAID register: `python scripts/raid.py table outputs/raid.yaml plan-risks`.*
 
 | ID | Risk — what could stop or delay an outcome | Outcome at risk | Likelihood | Impact | What we're doing about it | Owner |
 |----|---------------------------------------------|--------------------|------------|--------|---------------------------|-------|

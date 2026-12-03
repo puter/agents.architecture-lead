@@ -1,6 +1,6 @@
 # Transparency capabilities plan and template mechanics
 
-3 December 2026 · Planning record for the architecture-lead plugin (written against v0.8.0, commit `e0d3e7d`). Nothing here is built yet.
+3 December 2026 · Planning record for the architecture-lead plugin (written against v0.8.0, commit `e0d3e7d`). **Built in v0.10.0** (both planned releases, v0.9.0 and v0.10.0, shipped together); see "Implementation notes" at the end for where each piece landed and what differs from the plan.
 
 ## Summary
 
@@ -249,3 +249,19 @@ The librarian uses `okf-consume`. It runs `scan.py` to list candidate concepts w
 ### How this connects to the plan
 
 The RAID register adds deterministic Risk, Assumption, Issue and Dependency concepts, the way roadmap items work today. Intake replaces fragile `project://` paths with `IN-###` IDs resolved through the ledger, so sources survive file moves. The disclosure reuses the trust tier per fact. Your reviews can also be recorded as `human:` verifications, which is the first route by which concepts become *human-reviewed*.
+
+## Implementation notes (v0.10.0)
+
+| Plan item | Where it landed |
+| --- | --- |
+| RAID register | `templates/raid-template.yaml`, `scripts/raid.py` (check, tables, render, next), `skills/raid-log/`. `render_roadmap.py --check` runs the register check (it finds `raid.yaml` beside or one folder above the roadmap) and `--raid-table` prints its tables. `okf_sync.py raid` manages Risk, Assumption, Issue and Dependency concepts, reusing a hand-written concept with the same `x-sd-id`. |
+| Blocking gaps | Recorded as issues with `kind: question` rather than a fifth list, so the brief's section 4 and the Gate 1 open questions come from the same register. |
+| Client asks | An optional `ask:` block on issues and dependencies feeds progress-update section 5. |
+| Change request | `templates/change-request-blueprint.md`, `skills/change-request/`, `change_requests:` in `roadmap.yaml`. `--check` requires `cr:` on `cr_raised` deviations and an approved CR behind every re-baseline. `--cr-table` and `--mode cr` draw baseline vs proposed. |
+| Builder drift | `build_docx.py` implements `--set`, `cover_map` and `keep_cover`, and exits 3 on unfilled known placeholders. `--skip-example-banner` is now a guard: the builder refuses a document carrying a WORKED EXAMPLE banner unless it's passed. `inspect_template.py` drafts `prototypes` and `footer_placeholders` in the builder's schema; picture width uses the narrowest section; `document_template:` in `roadmap.yaml` selects another company's template. |
+| AI usage disclosure | `templates/provenance-template.yaml`, `scripts/disclosure.py` (init, stamp, observe, review, status, send, appendix, outstanding). Opt-in with `disclosure: client`. |
+| Intake | `templates/intake-ledger-template.yaml`, `scripts/intake.py` (register, route, confirm, store, check, resolve, inventory), `skills/intake/`. `okf_sync.py intake` manages `Input` concepts. The Word builder skips HTML comments, so client Markdown can carry `<!-- source: IN-007 -->` tags. |
+| Relevance sweep | Sweep mode in `skills/workspace-maintenance/`, using `intake.py inventory` and in-place registration. |
+| Examples | Riverbend: `raid.yaml`, `raid/raid-log.md`, CR-01 (`.md`, `.docx`, `cr-01-roadmap.png`), `intake/ledger.yaml` with `sources/` and one untriaged `inbox/` file, a provenance sidecar and rendered disclosure for Progress Update #3, and library concepts for all of it. |
+
+Review defaults still not confirmed: per-section review for the plan, brief and change requests, whole-document for progress updates; one "reviewed" level plus an observed "edited".

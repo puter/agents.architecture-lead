@@ -17,8 +17,23 @@ Two views:
 Also:
   --milestone-table   Print the progress update's Section 4 milestone table
                       (Markdown) to stdout.
-  --check             Validate only: report any baseline-vs-forecast slip
-                      beyond tolerance that has no DEV-### entry. Exit 2 if any.
+  --check             Validate only. Exit 2 if any of:
+                        * a baseline-vs-forecast slip beyond tolerance has no DEV-### entry;
+                        * a deviation with response cr_raised names no CR in change_requests;
+                        * a rebaselines entry names a CR that isn't approved;
+                        * a change request is malformed (bad status, approved without
+                          decided_on/decided_by, unknown DEV/phase/milestone);
+                        * the RAID register fails `raid.py check` (see --raid).
+  --raid PATH         RAID register to check with --check / read with --raid-table.
+                      Default: raid.yaml next to the roadmap, or one folder up
+                      (outputs/raid.yaml for outputs/plan/roadmap.yaml).
+  --raid-table KIND   Print a table generated from the RAID register (kinds as in
+                      `raid.py table`: plan-assumptions, plan-risks, brief,
+                      update-risks, asks, ...). --since limits update-risks.
+  --cr-table CR-##    Print the change request's schedule impact: baseline →
+                      proposed date for every phase and milestone it moves.
+  --mode cr --cr CR-##  Status strip drawn with the CR's proposed dates as the
+                      forecast, against the baseline (for the change request).
 
 Usage:
   python render_roadmap.py outputs/plan/roadmap.yaml --mode plan \
@@ -35,6 +50,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -133,6 +149,112 @@ def find_slips(data: dict) -> list[tuple[str, str, int]]:
 def undocumented_slips(data: dict) -> list[tuple[str, str, int]]:
     idx = deviation_index(data)
     return [s for s in find_slips(data) if s[0] not in idx]
+
+
+CR_STATUSES = ("draft", "submitted", "approved", "rejected", "withdrawn")
+
+
+def cr_problems(data: dict) -> list[str]:
+    """Change-request rules --check enforces."""
+    crs = {c.get("id"): c for c in data.get("change_requests") or []}
+    devs = {x.get("id") for x in data.get("deviations") or []}
+    known = {p.get("id") for p in data.get("phases") or []} | {m.get("id") for m in data.get("milestones") or []}
+    out = []
+    for x in data.get("deviations") or []:
+        if str(x.get("response", "")).lower() == "cr_raised":
+            if not x.get("cr"):
+                out.append(f"{x['id']} has response cr_raised but names no `cr: CR-##`")
+            elif x["cr"] not in crs:
+                out.append(f"{x['id']} names {x['cr']}, which is not in change_requests")
+    for rb in data.get("rebaselines") or []:
+        c = crs.get(rb.get("cr"))
+        if not c:
+            out.append(f"re-baseline v{rb.get('version')} names {rb.get('cr')}, which is not in change_requests")
+        elif str(c.get("status", "")).lower() != "approved":
+            out.append(f"re-baseline v{rb.get('version')} names {rb.get('cr')}, whose status is "
+                       f"{c.get('status')!r}, not approved")
+    for cid, c in crs.items():
+        if not re.fullmatch(r"CR-\d{2,}", str(cid)):
+            out.append(f"change request ID {cid!r} should look like CR-01")
+        st = str(c.get("status", "")).lower()
+        if st not in CR_STATUSES:
+            out.append(f"{cid}: status {c.get('status')!r} is not one of {', '.join(CR_STATUSES)}")
+        if st in ("approved", "rejected") and not (c.get("decided_on") and c.get("decided_by")):
+            out.append(f"{cid}: {st} but decided_on / decided_by not recorded")
+        for dv in c.get("from_deviations") or []:
+            if dv not in devs:
+                out.append(f"{cid}: from_deviations names {dv}, which is not in deviations")
+        prop = c.get("proposed") or {}
+        for k in list((prop.get("phases") or {})) + list((prop.get("milestones") or {})):
+            if k not in known:
+                out.append(f"{cid}: proposed dates for {k}, which the roadmap doesn't define")
+    return out
+
+
+def cr_get(data: dict, cid: str) -> dict:
+    for c in data.get("change_requests") or []:
+        if c.get("id") == cid:
+            return c
+    sys.exit(f"{cid} is not in roadmap.yaml change_requests")
+
+
+def cr_table(data: dict, cid: str) -> str:
+    c = cr_get(data, cid)
+    prop = c.get("proposed") or {}
+    fmt = lambda x: f"{x.day} {x:%b %Y}" if x else "—"
+    rows = ["| ID | What's true for you | Baseline | Now expected | If approved | Change vs baseline |",
+            "|----|---------------------|----------|--------------|-------------|--------------------|"]
+    for p in data.get("phases") or []:
+        new = (prop.get("phases") or {}).get(p["id"])
+        if not new:
+            continue
+        bs, be = span(p, "baseline")
+        cs, ce = phase_current(p)
+        ns, ne = d(new.get("start")) or bs, d(new.get("end")) or be
+        rows.append(f"| {p['id']} | {p['name']} | {fmt(bs)} – {fmt(be)} | {fmt(cs)} – {fmt(ce)} | "
+                    f"{fmt(ns)} – {fmt(ne)} | end {(ne - be).days:+d} days |")
+    for m in data.get("milestones") or []:
+        new = d((prop.get("milestones") or {}).get(m["id"]))
+        if not new:
+            continue
+        b = d(m.get("baseline"))
+        rows.append(f"| {m['id']} | {m['name']} | {fmt(b)} | {fmt(ms_current(m))} | {fmt(new)} | "
+                    f"{(new - b).days:+d} days |")
+    unchanged = [m["id"] for m in data.get("milestones") or [] if m["id"] not in (prop.get("milestones") or {})]
+    if unchanged:
+        rows.append(f"\nNot affected: {', '.join(unchanged)}.")
+    return "\n".join(rows)
+
+
+def cr_view(data: dict, cid: str) -> dict:
+    """A copy of the roadmap whose forecasts are the CR's proposed dates."""
+    import copy
+    c = cr_get(data, cid)
+    prop = c.get("proposed") or {}
+    v = copy.deepcopy(data)
+    moved = []
+    for p in v.get("phases") or []:
+        new = (prop.get("phases") or {}).get(p["id"])
+        if new:
+            p["forecast"] = {**(p.get("forecast") or {}), **{k: d(x) for k, x in new.items()}}
+            moved.append(p["id"])
+    for m in v.get("milestones") or []:
+        new = (prop.get("milestones") or {}).get(m["id"])
+        if new:
+            m["forecast"] = d(new)
+            moved.append(m["id"])
+    v["deviations"] = [x for x in v.get("deviations") or [] if (x.get("status") or "open").lower() != "closed"] + \
+        [{"id": cid, "affects": moved, "status": "open"}]
+    return v
+
+
+def find_raid(roadmap: Path, explicit: Path | None) -> Path | None:
+    if explicit:
+        return explicit
+    for cand in (roadmap.parent / "raid.yaml", roadmap.parent.parent / "raid.yaml"):
+        if cand.exists():
+            return cand
+    return None
 
 
 # ------------------------------------------------------------------ table ---
@@ -363,7 +485,8 @@ def assign_lanes(items: list[tuple[dt.date, dt.date, dict]]) -> list[int]:
 
 
 def render_compact(data: dict, as_of: dt.date | None, out: Path, width_in: float = 7.0,
-                   show_title: bool = False, plan: bool = False) -> None:
+                   show_title: bool = False, plan: bool = False, footer: str | None = None,
+                   heading: str | None = None) -> None:
     """Half-page status strip for the top of a progress update.
 
     Layout, top to bottom: milestone lane · current/forecast lane(s) with %
@@ -530,6 +653,8 @@ def render_compact(data: dict, as_of: dt.date | None, out: Path, width_in: float
         appr = d(b.get("approved"))
         dev_txt = f"Baseline v{b.get('version', '1.0')}" + (f" · approved {appr.day} {appr:%b %Y}" if appr else " · draft")
         open_ids = []
+    if footer:
+        dev_txt = footer
     handles = [Patch(color=colors["done"], label="Phase"),
                Line2D([], [], marker="D", ls="", ms=5, mfc=colors["milestone"], mec=colors["milestone"],
                       label="Milestone (baseline date)")] if plan else [
@@ -549,6 +674,7 @@ def render_compact(data: dict, as_of: dt.date | None, out: Path, width_in: float
         b = data.get("baseline") or {}
         head = (f"{data.get('engagement', 'Roadmap')} — Baseline v{b.get('version', '1.0')}" if plan else
                 f"{data.get('engagement', 'Roadmap')} — as of {as_of:%d %b %Y} · vs Baseline v{b.get('version', '1.0')}")
+        head = heading or head
         fig.text(0.0, 0.995, head, fontsize=7.5, fontweight="bold", color=colors["text"], va="top")
 
     fig.subplots_adjust(left=0.1, right=0.995, top=0.97 - (0.3 / height_in if show_title else 0),
@@ -562,7 +688,8 @@ def render_compact(data: dict, as_of: dt.date | None, out: Path, width_in: float
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("roadmap", type=Path)
-    ap.add_argument("--mode", choices=["plan", "plan-compact", "status", "compact"], default="plan")
+    ap.add_argument("--mode", choices=["plan", "plan-compact", "status", "compact", "cr"], default="plan")
+    ap.add_argument("--cr", help="--mode cr: the change request to draw")
     ap.add_argument("--width", type=float, default=7.0,
                     help="compact mode: image width in inches (match the template's text width)")
     ap.add_argument("--title", action="store_true", help="compact mode: add a one-line title")
@@ -570,16 +697,46 @@ def main() -> int:
     ap.add_argument("-o", "--out", type=Path)
     ap.add_argument("--milestone-table", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--raid", type=Path, help="RAID register (default: raid.yaml beside or above the roadmap)")
+    ap.add_argument("--raid-table", metavar="KIND")
+    ap.add_argument("--since", type=dt.date.fromisoformat, help="--raid-table update-risks: changes after this date")
+    ap.add_argument("--cr-table", metavar="CR-##")
     args = ap.parse_args()
 
     data = load(args.roadmap)
+    raid_path = find_raid(args.roadmap, args.raid)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+    if args.raid_table:
+        import raid  # type: ignore
+        if not raid_path:
+            sys.exit("no RAID register found; pass --raid outputs/raid.yaml")
+        print(raid.table(raid.load(raid_path), args.raid_table, args.since, args.as_of))
+        return 0
+    if args.cr_table:
+        print(cr_table(data, args.cr_table))
+        return 0
+
     missing = undocumented_slips(data)
     for pid, what, var in missing:
         print(f"WARNING: {pid} {what} is {var:+d}d from baseline with no DEV-### entry "
               f"in roadmap.yaml `deviations`.", file=sys.stderr)
 
     if args.check:
-        return 2 if missing else 0
+        problems = cr_problems(data)
+        for p in problems:
+            print(f"WARNING: {p}", file=sys.stderr)
+        raid_errors = []
+        if raid_path:
+            import raid  # type: ignore
+            raid_errors, raid_warn = raid.check(raid.load(raid_path), data, args.as_of)
+            for e in raid_errors:
+                print(f"WARNING: RAID {e}", file=sys.stderr)
+            for w in raid_warn:
+                print(f"note: RAID {w}", file=sys.stderr)
+        else:
+            print("note: no RAID register found (outputs/raid.yaml); RAID checks skipped", file=sys.stderr)
+        return 2 if (missing or problems or raid_errors) else 0
     if args.milestone_table:
         print(milestone_table(data, args.as_of))
         return 0
@@ -587,6 +744,14 @@ def main() -> int:
         ap.error("-o/--out is required to render an image")
     if args.mode == "compact":
         render_compact(data, args.as_of, args.out, args.width, args.title)
+    elif args.mode == "cr":
+        if not args.cr:
+            ap.error("--mode cr needs --cr CR-##")
+        c = cr_get(data, args.cr)
+        render_compact(cr_view(data, args.cr), args.as_of, args.out, args.width, args.title,
+                       footer=f"{args.cr} if approved: {c.get('title', '')}",
+                       heading=f"{data.get('engagement', 'Roadmap')} — {args.cr} proposed dates vs "
+                               f"Baseline v{(data.get('baseline') or {}).get('version', '1.0')}")
     elif args.mode == "plan-compact":
         render_compact(data, None, args.out, args.width, args.title, plan=True)
     else:

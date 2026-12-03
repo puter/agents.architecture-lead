@@ -77,6 +77,8 @@ footer_title: "Riverbend Supply — Progress Update #3 (worked example)"
 | 1 | **How should a drop-shipped order count toward branch margin?** Options: (a) the branch that took the order, or (b) the branch nearest the customer. | About 6% of sales are drop-shipped straight from suppliers. SAP records what they cost, but not which branch they belong to — so until we have a rule, branch managers' margin would leave those sales out. Either rule is straightforward to apply; this is a business choice about how branches are measured. Without a decision, branch managers' daily view (O3) would launch with drop-ships shown separately as "unassigned." | 22 Jan | Mark Ellison, with Dana Whitaker |
 | 2 | **Can Luis review the reconciliation during the week of 1 March?** | Finance sign-off (M3) now falls on 5 March — the same week as February month-end close. If that week won't work, sign-off moves to 12 March. Go-live still holds either way, but with only three weeks' margin instead of four. | 22 Jan | Luis Ortega |
 
+- **Change request awaiting your decision — CR-01, midday refresh for sales leaders** (sent with this update; decision by **29 January**). Mark asked for the morning's sales and margin by early afternoon. We recommend adding it three weeks after go-live, which moves no date in the plan and adds 40–64 hours.
+
 ---
 
 ## 6. This Period and Next

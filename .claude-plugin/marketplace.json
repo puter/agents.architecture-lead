@@ -11,8 +11,8 @@
     {
       "name": "architecture-lead",
       "source": "./",
-      "description": "Principal-level architecture consultant subagent team: gated discovery-to-brief workflow, skeptic/practical-planner checks, diagramming, project planning with a baselined roadmap, client progress updates, weekly time recaps, and an OKF knowledge library per engagement.",
-      "version": "0.8.0",
+      "description": "Principal-level architecture consultant subagent team: gated discovery-to-brief workflow, skeptic/practical-planner checks, diagramming, project planning with a baselined roadmap, client progress updates, weekly time recaps, an OKF knowledge library per engagement, a RAID register, change requests, intake with IDs for every input, and AI usage disclosure.",
+      "version": "0.10.0",
       "author": {
         "name": "Chadwick Puterbaugh"
       },

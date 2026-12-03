@@ -15,9 +15,18 @@
 
 ## Blockers / Risks
 
-| Item | Severity | Owner | What's Needed to Unblock |
-|------|----------|-------|---------------------------|
-|      | Low / Medium / High |       |                           |
+*Write `outputs/raid.yaml` first (`raid-log` skill), then report here by ID. Every blocker is an `I-##` with an owner and an unblock condition; every risk change has a `history` line in the register.*
+
+| ID | Item | Severity | Owner | What's Needed to Unblock | Change this week |
+|----|------|----------|-------|---------------------------|------------------|
+| I-## / R-## |  | Low / Medium / High |       |                           | New / Rating moved / Happened → DEV-### / Closed |
+
+**Register check:** `raid.py check` passes / fails ([what failed]).
+
+## Intake and Reviews
+
+- **Inbox:** [n] items not yet triaged; inputs not yet absorbed: [IN-### — why] (`intake.py check`)
+- **Unreviewed client-document sections:** [document — sections] (`disclosure.py outstanding outputs/`); sent unreviewed: [document, date]
 
 ## Planned Next Week
 

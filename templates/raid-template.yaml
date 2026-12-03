@@ -1,0 +1,101 @@
+# RAID register: the single machine-readable record of the engagement's
+# risks, assumptions, issues and dependencies. Lives at outputs/raid.yaml.
+# Started at Gate 1 (assumptions and blocking gaps exist long before the
+# roadmap does) and kept for the life of the engagement.
+#
+# RULES
+# - IDs (A-##, R-##, I-##, DEP-##) are permanent and never reused. Get the next
+#   one with `python scripts/raid.py next <raid.yaml> R`.
+# - Write here first, then report. Plan sections 8-9, the brief's section 4,
+#   progress-update sections 5 and 7 and the internal RAID log are generated
+#   from this file (`scripts/raid.py table ...`), never retyped.
+# - Nothing is deleted. A risk that happens is closed with `became:`; an
+#   assumption that turns out false is `invalidated` with `resolved_by:`.
+# - `python scripts/raid.py check <raid.yaml> --roadmap outputs/plan/roadmap.yaml`
+#   fails (exit 2) when:
+#     * an open risk has no owner or no mitigation;
+#     * a risk marked `happened` has no `became:` (DEV-### or I-##);
+#     * a dependency is past its need-by date (or met late) with no `dev:`;
+#     * an invalidated assumption has no `resolved_by:` (DEV-### or CR-##);
+#     * an open issue has no unblock condition;
+#     * an ID is malformed or duplicated, or a DEV/CR/outcome it names doesn't
+#       exist in the roadmap (checked once a roadmap exists).
+# - `source:` says where the item came from: "practical-planner, gate 1",
+#   "plan", "status-2027-01-08", or an intake ID such as "IN-007 §3".
+# - Dates are YYYY-MM-DD. Likelihood / impact / severity: L, M or H.
+#
+# Worked example: examples/riverbend-supply/raid.yaml
+
+engagement_id: acme-retail          # same slug as roadmap.yaml engagement_id
+updated: 2026-10-02                 # date of the last change to this file
+
+assumptions:
+  # A working assumption the plan rests on. Usually comes from a Practical
+  # Planner "non-blocking" verdict, which already states if_false and a
+  # revisit trigger.
+  - id: A-01
+    statement: "Under 10,000 daily active users, based on stated headcount and no external customers"
+    if_false: "Serving layer needs re-sizing; capacity cost roughly doubles"
+    outcomes: [O2]                  # outcome IDs once they exist; [] before Gate 3
+    source: "practical-planner, gate 1"
+    revisit_trigger: "Client mentions an external portal or a headcount above 8,000"
+    raised: 2026-09-18
+    state: open                     # open | holding (re-checked, still true) | invalidated
+    # resolved_by: CR-01            # required when invalidated: the DEV-### or CR-## that handles it
+
+risks:
+  - id: R-01
+    statement: "Source system access is delayed by the client's change freeze"   # what could stop or delay an outcome
+    outcomes: [O1]
+    likelihood: M
+    impact: H
+    mitigation: "Access request submitted before the freeze; weekly check-in with the client's IT lead"
+    owner: "Engagement lead"
+    raised: 2026-10-02
+    source: "plan"
+    state: open                     # open | closed | happened
+    # became: DEV-001               # when it happens: the DEV-### or I-## it turned into
+    history:                        # one line per change; progress-update section 7 reads this
+      - { date: 2026-10-02, change: raised, rating: "M/H" }
+      # - { date: ..., change: rating, rating: "L/M → H/H", note: "..." }
+      # - { date: ..., change: happened, note: "now DEV-001" }
+      # - { date: ..., change: closed, note: "access granted" }
+
+issues:
+  # Something happening now that blocks or threatens an outcome: a blocker
+  # from a weekly close-out, a risk that materialised, or (before the plan
+  # exists) a blocking open question from a gate.
+  - id: I-01
+    statement: "Data residency requirement for EU stores is unknown"
+    kind: question                  # blocker | question
+    outcomes: []
+    severity: H
+    owner: "Client CIO"
+    unblock: "Client confirms whether EU store data may leave the EU region"
+    need_by: 2026-10-09
+    raised: 2026-09-18
+    source: "skeptic, gate 1"
+    state: open                     # open | resolved
+    # from_risk: R-03               # if a risk turned into this issue
+    # dev: DEV-002                  # if it has moved a date
+    # resolved: 2026-10-08
+    # resolution: "EU data stays in West Europe"
+    ask:                            # optional: show it as a client ask (progress-update section 5)
+      text: "Can EU store data be processed outside the EU?"
+      why: "Decides which region the platform runs in (O1)"
+      who: "Client CIO"
+      # need_by: 2026-10-07         # optional: when the client must answer, if earlier than the item's need_by
+
+dependencies:
+  - id: DEP-01
+    provider: "Client IT"           # who provides it
+    what: "Read-only access to the point-of-sale database"
+    unlocks: [O1, M2]               # outcome, phase or milestone IDs
+    need_by: 2026-10-20
+    if_late: "O1 and everything after it shifts day for day"
+    raised: 2026-10-02
+    source: "plan"
+    state: pending                  # pending | met | late
+    # actual: 2026-10-24            # when it was met
+    # dev: DEV-001                  # required when it is late or was met late
+    # ask: { text: ..., why: ..., who: ... }
