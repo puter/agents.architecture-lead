@@ -64,7 +64,7 @@
 
 ## Assumptions (Practical Planner sign-off — non-blocking, tracked)
 
-[Gaps the Skeptic flagged that the Practical Planner judged not decision-relevant. Each one names a specific working assumption rather than silently dropping the gap.]
+[Gaps the Skeptic flagged that the Practical Planner judged not decision-relevant. Each one names a specific working assumption rather than silently dropping the gap, what moves if it's false, and what would trigger revisiting it. Each has an `A-##` ID in `outputs/raid.yaml`; generate this list with `python scripts/raid.py table outputs/raid.yaml assumptions`.]
 
 1. 
 

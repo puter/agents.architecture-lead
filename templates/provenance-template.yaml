@@ -1,0 +1,47 @@
+# Provenance sidecar: the AI usage disclosure record for one client document.
+# Lives next to the document as <doc>.provenance.yaml (for example
+# outputs/plan/project-plan.provenance.yaml) and is written as the work happens
+# by scripts/disclosure.py. Internal by default; shown to the client as the
+# "How this document was prepared" appendix only when the engagement opts in
+# (roadmap.yaml `disclosure: client`) or the client asks.
+#
+# RULES
+# - Agents run `disclosure.py stamp <doc> --by <agent>` after writing or revising,
+#   and `disclosure.py observe <doc>` BEFORE revising and at handover, so a
+#   person's own edits are recorded as `edited`, never mistaken for the agent's.
+# - `reviews` are written only by `disclosure.py review`, and only when a person
+#   says they reviewed something. Never inferred from silence, an edit, or a send.
+#   Edits are "edited", never "approved"; approval belongs to client sign-off.
+# - Review is warn, don't block: `disclosure.py send` records which sections were
+#   still unreviewed when the user sent the document.
+# - Library facts carry the trust tier, status and freshness the librarian reported
+#   (okf-consume). A person's review of a library fact can also be recorded as a
+#   `human:<id>` verification on that concept by the librarian, when they give their id.
+#
+# Worked example: examples/riverbend-supply/progress-update-03-2027-01-15.provenance.yaml
+
+document: project-plan.md            # the document this record describes (same folder)
+kind: project-plan                   # decision-brief | project-plan | progress-update | change-request | other
+review_mode: section                 # section (plan, brief, CR) | document (progress updates)
+created: "2026-11-28T15:02:11Z"
+
+sections:                            # one per "## " section, plus "(opening)" for text before the first one
+  - id: 2-outcomes                   # slug of the heading
+    heading: "2. Outcomes"
+    drafted_by: project-manager      # architecture-lead | project-manager | cartographer | a person's name
+    contributors: []                 # other agents that revised it later
+    hash: 3f9a1c0b7d2e               # sha-256 prefix of the text as last stamped (to detect edits)
+    inputs:                          # files and intake IDs it was written from
+      - "project://outputs/decision-brief.md"
+      - "project://outputs/plan/roadmap.yaml"
+      - "IN-003"
+    concepts:                        # library concepts used, as the librarian reported them
+      - { concept: outcomes/O1-single-automatically-refreshed-source-of-daily.md, trust: unverified, status: stable, freshness: "fresh until 2027-02-01" }
+
+events:                              # appended by the script; never edited by hand
+  - { at: "2026-11-28T15:02:11Z", kind: drafted, by: project-manager, sections: [2-outcomes] }
+  - { at: "2026-11-29T09:40:00Z", kind: edited, by: "Jordan Ames", sections: [2-outcomes], note: "changed since the agent's last draft; recorded as an edit, not a review" }
+  # kinds: drafted | revised | edited | removed | sent (with `to:` and `unreviewed:`)
+
+reviews:                             # only from a person's own words
+  - { at: "2026-11-29T10:05:00Z", by: "Jordan Ames", kind: reviewed, sections: all, note: "read in full before sending" }

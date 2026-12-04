@@ -23,12 +23,12 @@ Invoke this skill when:
 
 ## What this skill does
 
-0. Check the project's `notes/` and `reference/` folders first. If `notes/` has files, read all of them as the raw notes — this is the primary path, not a fallback. Only ask the user to paste notes if `notes/` is empty or missing. If `reference/` has files (compliance policies, standards, approved-vendor lists, etc.), read those too — they aren't discovery notes, they're binding constraints. Never read `archive/` — superseded material there plays no role in findings.
+0. **Process the inbox first.** If `inbox/` has files, run the `intake` skill (register, triage, confirm, store) so every input has an `IN-###` ID. Then read the triaged inputs: their extracted items in `outputs/intake/ledger.yaml` and the originals in `sources/`. Every line of the findings carries the IN tag of the input it came from (`(IN-003)`), and every requirement or constraint routed to the findings is recorded as a routed item in the ledger, so `intake.py check` can show the input is absorbed. Legacy path, for engagements without intake: check the project's `notes/` and `reference/` folders. If `notes/` has files, read all of them as the raw notes — this is the primary path, not a fallback. Only ask the user to paste notes if `notes/` is empty or missing. If `reference/` has files (compliance policies, standards, approved-vendor lists, etc.), read those too — they aren't discovery notes, they're binding constraints. Never read `archive/` — superseded material there plays no role in findings.
 1. **Before anything else, distill the problem.** State, in one to two sentences of plain business language, what problem is actually being solved. If you can't do this confidently from the raw notes, that's the first and highest-priority open question — ahead of any checklist gap below. Everything else in this skill is secondary until this is clear enough to state plainly.
 2. Structure the rest of the notes against the discovery checklist below. Fold anything found in `reference/` into the Constraints section, marked `Hard` (compliance/policy constraints are not negotiable the way a soft preference might be).
 3. Produce a structured findings summary in plain language.
 4. Identify gaps and frame clarifying questions.
-5. Dispatch to `skeptic` with a summary of what's known (problem statement, functional/NFR/constraints/stakeholders as structured so far). Dispatch the resulting gap list to `practical-planner`. Reconcile per the Lead's "Gatekeeping and Negotiation" rules into: a blocking Open Questions list, and a non-blocking, explicitly-stated Assumptions list.
+5. Dispatch to `skeptic` with a summary of what's known (problem statement, functional/NFR/constraints/stakeholders as structured so far). Dispatch the resulting gap list to `practical-planner`. Reconcile per the Lead's "Gatekeeping and Negotiation" rules into: a blocking Open Questions list, and a non-blocking, explicitly-stated Assumptions list. Write both to the RAID register, `outputs/raid.yaml` (created from `templates/raid-template.yaml`): assumptions as `A-##` with *if false* and *revisit trigger*, blocking questions as `I-##` with `kind: question`, an owner and an unblock condition. Generate the two findings lists from it (`raid.py table outputs/raid.yaml assumptions` / `questions`).
 6. Present the findings for user confirmation (Gate 1 stop) AND write them to `outputs/discovery-findings.md` (creating `outputs/` with `mkdir -p` if needed).
 
 ---
@@ -126,7 +126,8 @@ No architecture terms. Written as if explaining it to a non-technical colleague.
 2. ...
 
 ### Assumptions (Practical Planner sign-off — non-blocking, tracked)
-1. [Stated assumption] — [Why this gap has diminishing returns to chase right now; what would trigger revisiting it]
+1. **A-01** — [Stated assumption]. *If false:* [what moves]. *Revisit if:* [trigger].
+<!-- Generated from outputs/raid.yaml: python scripts/raid.py table outputs/raid.yaml assumptions. Blocking open questions are I-## issues (kind: question): raid.py table ... questions. -->
 2. ...
 
 ---

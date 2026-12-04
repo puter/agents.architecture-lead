@@ -36,9 +36,11 @@
 
 ## 4. Risks and Open Questions
 
-| Risk / Question | Severity | Blocking? | Mitigation / Notes |
-|-----------------|----------|-----------|-------------------|
-|                 | Low / Medium / High | Yes / No |  |
+*Generated from `outputs/raid.yaml`: `python scripts/raid.py table outputs/raid.yaml brief`.*
+
+| ID | Risk / question / assumption | Severity | Blocking? | Mitigation / notes |
+|----|------------------------------|----------|-----------|--------------------|
+| R-## / I-## / A-## |  | Low / Medium / High | Yes / No |  |
 
 ---
 

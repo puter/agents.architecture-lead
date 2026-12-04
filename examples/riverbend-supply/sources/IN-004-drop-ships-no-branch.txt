@@ -1,0 +1,5 @@
+From: Kim Tran (Hamilton branch manager)
+Date: 12 Jan 2027
+Subject: drop-ships?
+
+Quick one — when a supplier ships direct to my customer, which branch gets that sale? In SAP those orders don't have a branch on them. It's maybe 5-6% of what we sell.

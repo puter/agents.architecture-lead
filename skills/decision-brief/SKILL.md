@@ -97,7 +97,9 @@ if the audience and the architecture warrant them.]
 |-----------------|----------|-----------|-------------------|
 | [Description]   | Low / Medium / High | Yes / No | [Honest note] |
 
-[Include any Assumptions carried forward from Gate 1 or Gate 2 that are still live —
+[Generate this table from the RAID register: `python scripts/raid.py table outputs/raid.yaml brief`.
+Add any new risk to `outputs/raid.yaml` first, so every row has an ID.
+Include any Assumptions carried forward from Gate 1 or Gate 2 that are still live —
 label them as assumptions, not settled facts.
 If a risk is blocking, name what needs to happen before execution can start.
 Do not hide risks. Clients who discover hidden risks later lose trust.]
@@ -138,9 +140,10 @@ It is not ready for execution until the client has explicitly approved Section 6
 
 Once the brief is written:
 
+0. **Provenance.** When you start drafting, run `python scripts/disclosure.py init <doc>.md --kind decision-brief`; after every write or revision, `disclosure.py stamp <doc>.md --by architecture-lead` with the files and IN IDs it was written from (`--input`) and the library concepts the librarian returned (`--concepts`); and *before* every revision, `disclosure.py observe <doc>.md`, so the user's own edits are recorded as edits. See `smartdata-document`, "AI usage disclosure".
 1. Present it to the user for review AND write it to `outputs/decision-brief.md` (creating `outputs/` with `mkdir -p` if needed). Re-write this file on every revision so it always reflects the latest version.
 2. Compile the same content into `outputs/decision-brief.docx` using your Word-document authoring skill, with the Cartographer's diagrams embedded as images at the points marked above. This is the copy that's actually client-ready — the Markdown is the working source. Re-generate the `.docx` alongside the `.md` on every revision; never let one drift ahead of the other. If Word-authoring tooling isn't available this session, say so, deliver the Markdown, and note the `.docx` is owed.
-3. Revise based on feedback — re-running the Cartographer if the revision changes the architecture materially enough that the existing diagrams no longer match.
+3. Hand it over with the section checklist from `disclosure.py status outputs/decision-brief.md` and record any review the user states (`smartdata-document`, "Review at handover"). Revise based on feedback — re-running the Cartographer if the revision changes the architecture materially enough that the existing diagrams no longer match.
 4. When the user is satisfied, state the Gate 3 pause:
 
    > "This brief is ready to take to the client. The engagement is NOT ready for execution subagents until you return and confirm the client has approved it. When they approve, tell me and I will hand off to the appropriate specialists."

@@ -1,0 +1,56 @@
+# Intake ledger: the register of every input the engagement has received.
+# Lives at outputs/intake/ledger.yaml. Written by scripts/intake.py and the
+# intake skill; read by requirements-gathering, workspace-maintenance and the
+# librarian.
+#
+# FLOW
+#   inbox/<anything>  --register-->  IN-### in this ledger (checksum, received, original name)
+#                     --triage----->  items extracted, each proposed a destination; the user confirms
+#                     --store------>  sources/IN-###-<name>   (permanent: the path never changes)
+#   Every routed item cites its input ("IN-007", "IN-007 §3") at its destination,
+#   so "where did this come from?" always resolves through the ID.
+#
+# RULES
+# - IDs (IN-###) are permanent and never reused. A file with the same checksum as
+#   an earlier input is registered as `duplicate` with `duplicate_of:`.
+# - An input is ABSORBED when it has been triaged, every item extracted from it is
+#   either routed to a destination that still cites the input ID or explicitly
+#   rejected with a reason, and no open question depends on it.
+#   `python scripts/intake.py check <project>` computes this; it is never set by hand.
+# - Originals are moved, never deleted, and only after the user confirms triage.
+# - `backfilled: true` marks an input registered in place by the workspace sweep
+#   (workspace-maintenance, sweep mode) rather than through the inbox.
+#
+# Worked example: examples/riverbend-supply/intake/ledger.yaml
+
+engagement_id: acme-retail
+
+inputs:
+  - id: IN-001
+    original_name: "Acme kickoff notes 2026-09-15.docx"
+    received: 2026-09-15
+    sha256: "<filled by intake.py register>"
+    size: 48213
+    kind: notes                      # notes | email | sow | policy | spreadsheet | transcript | diagram | other
+    summary: "Kickoff session notes: OMS outages, ERP constraints, holiday deadline"
+    location: sources/IN-001-acme-kickoff-notes-2026-09-15.docx   # current path, relative to the project
+    state: triaged                   # registered | triaged | duplicate | superseded
+    # duplicate_of: IN-000
+    # superseded_by: IN-009
+    # backfilled: true
+    items:                           # what triage extracted, and where each one went
+      - text: "The three ERPs integrated with the OMS cannot change"
+        kind: constraint             # requirement | constraint | risk | assumption | issue | dependency |
+                                     # decision | action | definition | system-fact | policy | question
+        ref: "p.1"                   # optional: section, page or line in the input
+        to: outputs/discovery-findings.md   # destination file, relative to the project
+        state: routed                # proposed (awaiting the user's confirmation) | routed | rejected
+      - text: "Budget range not discussed"
+        kind: question
+        to: outputs/raid.yaml
+        as: I-02                     # the ID it became at the destination, if any
+        state: routed
+      # - text: "Dmitri's aside about Kubernetes"
+      #   kind: other
+      #   state: rejected
+      #   reason: "a preference, not a requirement; noted in findings as a stated preference instead"

@@ -17,6 +17,8 @@ x-sd-sync:
 * [Changes](changes/) - deviations from the baseline and change requests
 * [Definitions](definitions/) - business terms as this client uses them
 * [Engagement](engagement/) - the engagement on one page, and who decides what
+* [Inputs](inputs/) - every input the engagement received, what it fed and where it is now
+* [Issues](issues/) - blockers and open questions affecting outcomes now
 * [Lessons](lessons/) - what we would do differently
 * [Outcomes](outcomes/) - what the business will be able to do, and where each stands
 * [Plan](plan/) - the approved baseline, phases and milestones

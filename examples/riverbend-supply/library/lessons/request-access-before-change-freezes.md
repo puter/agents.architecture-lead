@@ -8,7 +8,7 @@ status: draft
 sources:
   - id: pu03
     resource: "project://outputs/updates/progress-update-03-2027-01-15.md"
-    title: Progress Update #3
+    title: "Progress Update #3"
     last_modified: "2027-01-15T20:58:00Z"
 generated: { by: "claude-code/claude-opus-5-5", at: "2027-01-15T21:05:00Z" }
 ---

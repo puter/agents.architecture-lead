@@ -1,0 +1,115 @@
+# Intake ledger — worked example (Riverbend Supply Co., fictional), as of 15 Jan 2027.
+# In a real engagement: outputs/intake/ledger.yaml; paths are relative to the project root.
+# IN-006 is still in inbox/: registered, not yet triaged.
+engagement_id: riverbend-margin
+inputs:
+- id: IN-001
+  original_name: Riverbend discovery 3-Nov.md
+  received: '2026-11-03'
+  sha256: 450eddb782aaea90094fa1a4b8c4031137af1a89730bc853eb7ca41c9f73d28b
+  size: 476
+  kind: notes
+  summary: 'Discovery session notes: margin latency, SAP as the source, standard cost, 14 branches'
+  location: sources/IN-001-discovery-notes-2026-11-03.md
+  state: triaged
+  items:
+  - text: SAP is the only source of sales and cost; web orders post into SAP
+    kind: assumption
+    to: raid.yaml
+    as: A-01
+    state: routed
+  - text: Margin is calculated from SAP standard cost
+    kind: assumption
+    to: raid.yaml
+    as: A-02
+    state: routed
+  - text: 14 branches; none planned to open
+    kind: assumption
+    to: raid.yaml
+    as: A-04
+    state: routed
+  - text: Margin seen only ~10 business days after month-end; ~4 days of manual work
+    kind: requirement
+    ref: problem statement
+    to: project-plan.md
+    state: routed
+- id: IN-002
+  original_name: IT Change Freeze Policy 2026.md
+  received: '2026-11-10'
+  sha256: 34aee8e7c9d2349c09306366df2669dd629899e6f788377f679b68e5f01f1eec
+  size: 202
+  kind: policy
+  summary: Riverbend IT holiday change-freeze policy (18 Dec – 4 Jan)
+  location: sources/IN-002-riverbend-it-change-freeze-policy.md
+  state: triaged
+  items:
+  - text: No access grants 18 Dec – 4 Jan
+    kind: policy
+    to: raid.yaml
+    as: R-01
+    state: routed
+- id: IN-003
+  original_name: RE SAP read access.txt
+  received: '2027-01-06'
+  sha256: 6e315793ca489836c1534e5b5caaa604f6cf00b5a6ca0284837b6db2a1fff290
+  size: 212
+  kind: email
+  summary: Priya Raman's email confirming SAP read access is live
+  location: sources/IN-003-re-sap-read-access-granted.txt
+  state: triaged
+  items:
+  - text: SAP read access live 6 Jan
+    kind: dependency
+    to: raid.yaml
+    as: DEP-02
+    state: routed
+- id: IN-004
+  original_name: drop-ships.txt
+  received: '2027-01-12'
+  sha256: cac0cad1f8b5cc410617b039f43c4fe467bc075438cc8429fdbcd6266fb9c618
+  size: 251
+  kind: email
+  summary: 'Kim Tran''s email: drop-shipped orders have no branch in SAP'
+  location: sources/IN-004-drop-ships-no-branch.txt
+  state: triaged
+  items:
+  - text: Drop-shipped orders carry no branch in SAP (~5–6% of sales)
+    kind: risk
+    to: raid.yaml
+    as: R-05
+    state: routed
+  - text: Which branch does a drop-ship count toward?
+    kind: question
+    to: raid.yaml
+    as: I-01
+    state: routed
+- id: IN-005
+  original_name: midday numbers for sales.txt
+  received: '2027-01-13'
+  sha256: cf04d67ae202d83a6d6299812261aefac01e9defb4a1738e665ca8ad8a5b32a2
+  size: 273
+  kind: email
+  summary: Mark Ellison's request for midday sales figures
+  location: sources/IN-005-midday-numbers-for-sales.txt
+  state: triaged
+  items:
+  - text: Sales leaders want the morning's figures by early afternoon
+    kind: requirement
+    to: change-request-01-2027-01-15.md
+    as: CR-01
+    state: routed
+  - text: Overnight refresh no longer enough
+    kind: assumption
+    to: raid.yaml
+    as: A-03
+    state: routed
+- id: IN-006
+  original_name: RE Reconciliation week of 1 March.txt
+  received: '2027-01-15'
+  sha256: 81607741f30beb058e4dee7e96ca63eeeb5a3f8ef0cff78cdd4b0af7ded57987
+  size: 184
+  kind: email
+  summary: Luis Ortega's reply on reconciliation availability, week of 1 March
+  location: inbox/RE Reconciliation week of 1 March.txt
+  state: registered
+  items: []

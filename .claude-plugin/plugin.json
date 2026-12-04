@@ -1,8 +1,8 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "architecture-lead",
-  "version": "0.8.0",
-  "description": "Principal-level architecture consultant subagent team that runs a gated discovery-to-brief workflow — with a skeptic/practical-planner check-and-balance, a cartographer that diagrams every architectural output, and a project manager for budgeting, sequencing, weekly close-outs, a baselined project plan with a visual roadmap, and client progress updates that track deviations from it, plus weekly time recaps from chats, outputs and commits — without touching implementation, and a librarian that keeps a living Open Knowledge Format (OKF) knowledge library per engagement.",
+  "version": "0.10.0",
+  "description": "Principal-level architecture consultant subagent team that runs a gated discovery-to-brief workflow — with a skeptic/practical-planner check-and-balance, a cartographer that diagrams every architectural output, and a project manager for budgeting, sequencing, weekly close-outs, a baselined project plan with a visual roadmap, and client progress updates that track deviations from it, plus weekly time recaps from chats, outputs and commits — without touching implementation, a librarian that keeps a living Open Knowledge Format (OKF) knowledge library per engagement, a RAID register and client change requests, intake that gives every input an ID and proves when it's absorbed, and an AI usage disclosure record for every client document.",
   "author": {
     "name": "Chadwick Puterbaugh"
   },
@@ -23,6 +23,10 @@
     "status-reporting",
     "okf",
     "open-knowledge-format",
-    "knowledge-library"
+    "knowledge-library",
+    "raid",
+    "change-request",
+    "intake",
+    "provenance"
   ]
 }

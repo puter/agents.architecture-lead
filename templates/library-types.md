@@ -24,9 +24,10 @@ library/
     options/<slug>.md         # Architecture Option — alternatives considered, and why set aside
   changes/
     DEV-001-<slug>.md         # Deviation (managed)
-    CR-01-<slug>.md           # Change Request
-  risks/R-01-<slug>.md        # Risk
-  assumptions/A-01-<slug>.md  # Assumption   (and DEP-01-<slug>.md: Dependency)
+    CR-01-<slug>.md           # Change Request (managed from roadmap.yaml change_requests)
+  risks/R-01-<slug>.md        # Risk (managed from outputs/raid.yaml)
+  issues/I-01-<slug>.md       # Issue (managed from outputs/raid.yaml)
+  assumptions/A-01-<slug>.md  # Assumption   (and DEP-01-<slug>.md: Dependency) (managed from outputs/raid.yaml)
   architecture/
     systems/<slug>.md         # Source System, Platform — what it is, how we connect, constraints
     data/<slug>.md            # Dataset, Table, Pipeline, Semantic Model, Report — as built
@@ -34,6 +35,7 @@ library/
   reports/progress-update-03.md   # Progress Report — what it said, links to what changed
   lessons/<slug>.md           # Lesson Learned — what we'd do differently, from deviations and retros
   references/<slug>.md        # Reference — pointers to (or copies of) external material
+  inputs/IN-001-<slug>.md     # Input — every input received, what it fed, where it is now (managed from the intake ledger)
 ```
 
 Create directories only when there is something to put in them. Reuse names already in the bundle.
@@ -52,14 +54,16 @@ Create directories only when there is something to put in them. Reuse names alre
 | `Decision` | ADR | Context · Decision · Consequences · Status | `outputs/adrs/ADR-*.md` |
 | `Architecture Option` | option considered at Gate 2 | What it was · Why set aside | Gate 2 discussion, brief §3 |
 | `Deviation` | `DEV-###` | What changed for the client · Why · Response · Affects | `roadmap.yaml` `deviations`, progress updates §3 |
-| `Change Request` | `CR-##` | Request · Decision · Effect on baseline | progress updates §5, `rebaselines` |
-| `Risk` / `Assumption` / `Dependency` | `R-##` / `A-##` / `DEP-##` | Statement · Outcome affected · Mitigation / if false · Owner · State | plan §8–9, progress updates §7 |
+| `Change Request` | `CR-##` | Request · Arises from · Milestones if approved · Decision · Re-baseline (never hours) | `roadmap.yaml` `change_requests` (managed), CR documents |
+| `Risk` / `Assumption` / `Dependency` | `R-##` / `A-##` / `DEP-##` | Statement · Outcome affected · Mitigation / if false · Owner · State | `outputs/raid.yaml` (managed); plan §8–9, progress updates §7 for context |
+| `Issue` | `I-##` | Statement · Kind (blocker / question) · Unblocked when · Owner · Need by · From risk / DEV | `outputs/raid.yaml` (managed) |
 | `Source System`, `Platform` | system | What it is · Access · Constraints · Gotchas | discovery, ADRs, commits, appendix notes |
 | `Dataset`, `Table`, `Pipeline`, `Semantic Model`, `Report` | built asset | What it holds/does · Grain/schedule · Lineage (links) · Where it lives | git history, repo files, ADRs |
 | `Definition` | business term | Definition as this client uses it · Rules · Where it's applied | definition documents, reconciliation notes |
 | `Progress Report` | progress update issued | Summary · Deviations raised/closed · Decisions requested | `outputs/updates/*.md` |
 | `Lesson Learned` | lesson | What happened · What we'd do differently | deviations, close-outs, retros |
 | `Reference` | external material | What it is · Why it matters | links, `reference/` folder |
+| `Input` | `IN-###` | What it was · Where it is now · What it fed (links) · Absorbed or not | `outputs/intake/ledger.yaml` (managed) |
 
 Unknown types are always allowed (OKF §4.1); add one only when none of these fits, and reuse it consistently.
 
@@ -87,6 +91,7 @@ stale_after: "2027-02-01"
 - **Extension keys** use the `x-sd-` prefix (OKF §4.1). Keep every key you don't own.
 - **`x-sd-state`** carries engagement state (`planned`, `in-progress`, `delivered`, `at-risk`, `late`, `open`, `closed`, `accepted`, `rejected`, `superseded`). It is separate from OKF **`status`**, which is about the *knowledge*: omit it (stable) normally; `draft` while the source itself is unapproved (a plan before baseline, a brief before client approval); `deprecated` + `superseded_by` when the knowledge is replaced (a superseded ADR, an old baseline, a moved concept). A closed risk or a delivered outcome is still *stable* knowledge.
 - **Sources outside the bundle** use a `project://` URI for files in the engagement folder (`project://outputs/adrs/ADR-003-workspace-per-domain.md`) and a commit permalink for code (`https://github.com/<org>/<repo>/commit/<sha>`, or `git://<repo-name>@<sha>` when there's no remote). Both are absolute URIs, so consumers treat them as external (OKF §6). Copy a source into `references/` only when the original may move and the content matters.
+- **Inputs** that came through intake are cited by their stored original, whose path never changes: `{ id: IN-007, resource: "project://sources/IN-007-<name>", title: "Mark Ellison's request, 13 Jan" }`. The ID resolves through the ledger (`scripts/intake.py resolve`), so a citation survives any later move.
 - **Per-claim footnotes** for anything a reader might dispute: `Go-live holds.[^pu03]` with `[^pu03]` matching a `sources[].id`.
 - **`generated`** is set by the librarian on every meaningful change: `by` is `<agent product>/<model>` (e.g. `claude-code/claude-opus-5-5`); `at` is the current UTC time. Format-only fixes keep the old value.
 - **`verified`** is never written by the librarian for its own content. A `human:<id>` event is recorded only when a person confirms a concept, asks for it to be recorded, and states their id (OKF §5.3, `okf-generate` rule 4). The library is therefore mostly *unverified* — which is honest: it is agent-maintained memory, and every answer from it says so.

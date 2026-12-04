@@ -7,6 +7,14 @@ the bundle's index and log files. Used by the librarian (library-sync skill).
     python okf_sync.py roadmap  <project>/outputs/plan/roadmap.yaml <project>/library \
         --producer claude-code/claude-opus-5-5 [--now 2027-01-15T21:05:00Z]
 
+    # create/update risk, assumption, issue and dependency concepts from the RAID register
+    python okf_sync.py raid     <project>/outputs/raid.yaml <project>/library \
+        --producer claude-code/claude-opus-5-5 [--roadmap <project>/outputs/plan/roadmap.yaml]
+
+    # create/update one Input concept per IN-### from the intake ledger
+    python okf_sync.py intake   <project>/outputs/intake/ledger.yaml <project>/library \
+        --producer claude-code/claude-opus-5-5 [--project <project>]
+
     # regenerate every directory's index.md from concept frontmatter
     python okf_sync.py index    <project>/library
 
@@ -17,8 +25,11 @@ the bundle's index and log files. Used by the librarian (library-sync skill).
     python okf_sync.py check    <project>/library
 
 What `roadmap` guarantees (OKF §4, §5, okf-generate rule 6):
-  * One concept per outcome (O#), phase (P#), milestone (M#) and deviation (DEV-###),
-    plus plan/baseline.md, under the paths in templates/library-types.md.
+  * One concept per outcome (O#), phase (P#), milestone (M#), deviation (DEV-###) and
+    change request (CR-##), plus plan/baseline.md, under the paths in templates/library-types.md.
+    `raid` does the same for R-##, A-##, I-## and DEP-## from outputs/raid.yaml; it reuses
+    an existing concept file with the same x-sd-id (one the librarian wrote by hand) rather
+    than creating a second one.
   * The generator owns only: type, title, description, tags, the x-sd-* state keys,
     the `roadmap` sources entry, generated, stale_after, status/superseded_by when it
     deprecates — and the body text between <!-- okf-sync:begin --> and <!-- okf-sync:end -->.
@@ -45,7 +56,14 @@ import yaml
 BEGIN, END = "<!-- okf-sync:begin -->", "<!-- okf-sync:end -->"
 OWNED = {"type", "title", "description", "tags", "generated", "stale_after",
          "x-sd-id", "x-sd-state", "x-sd-engagement", "x-sd-baseline", "x-sd-expected",
-         "x-sd-actual", "x-sd-percent-complete", "x-sd-phase", "x-sd-milestone"}
+         "x-sd-actual", "x-sd-percent-complete", "x-sd-phase", "x-sd-milestone",
+         "x-sd-outcomes", "x-sd-need-by", "x-sd-owner", "x-sd-rating"}
+MANAGED = {"roadmap": ("Outcome", "Phase", "Milestone", "Deviation", "Change Request"),
+           "raid": ("Risk", "Assumption", "Issue", "Dependency"),
+           "intake": ("Input",)}
+MANAGED_DIRS = {"roadmap": ("outcomes", "plan/phases", "plan/milestones", "changes"),
+                "raid": ("risks", "assumptions", "issues"),
+                "intake": ("inputs",)}
 
 
 # ------------------------------------------------------------------- yaml ---
@@ -176,6 +194,8 @@ def build(data: dict, roadmap_rel: str, as_of: dt.date):
         paths[m["id"]] = f"plan/milestones/{m['id']}-{slug(m['name'])}.md"
     for x in devs:
         paths[x["id"]] = f"changes/{x['id']}-{slug(x.get('summary', x['id']))}.md"
+    for c in data.get("change_requests") or []:
+        paths[c["id"]] = f"changes/{c['id']}-{slug(c.get('title', c['id']))}.md"
     paths["baseline"] = "plan/baseline.md"
 
     def link(src, iid):
@@ -290,6 +310,27 @@ def build(data: dict, roadmap_rel: str, as_of: dt.date):
                 "- **Affects:** " + ", ".join(link(pth, a) for a in x.get("affects") or [])]
         out[pth] = (meta, [r for r in rows if r], stale if state != "closed" else None, draft)
 
+    # change requests (no hours: the library never stores them)
+    for c in data.get("change_requests") or []:
+        pth = paths[c["id"]]
+        st = str(c.get("status") or "draft").lower()
+        prop = c.get("proposed") or {}
+        moves = [f"{k} → {fmt(d(v))}" for k, v in (prop.get("milestones") or {}).items()]
+        meta = {**common, "type": "Change Request", "title": f"{c['id']} — {c.get('title', '')}".strip(" —"),
+                "description": f"Change request {c['id']}: {c.get('title', '')}; {st}.",
+                "tags": ["change-request", str(c.get("type", "schedule"))], "x-sd-id": c["id"], "x-sd-state": st}
+        rows = [f"- **Request:** {c.get('title', '—')}",
+                f"- **Type:** {c.get('type', '—')} · **Raised:** {fmt(d(c.get('raised')))} · **State:** {st}",
+                f"- **Decision needed by:** {fmt(d(c.get('need_decision_by')))}" if c.get("need_decision_by") and st in ("draft", "submitted") else None,
+                "- **Arises from:** " + ", ".join(link(pth, x) for x in (c.get("from_deviations") or []) + (c.get("from_raid") or []))
+                if (c.get("from_deviations") or c.get("from_raid")) else None,
+                "- **Milestones if approved:** " + "; ".join(moves) if moves else None,
+                f"- **Decided:** {fmt(d(c.get('decided_on')))} by {c.get('decided_by')}" if c.get("decided_on") else None]
+        rb = [r for r in data.get("rebaselines") or [] if r.get("cr") == c["id"]]
+        if rb:
+            rows.append("- **Re-baseline:** " + "; ".join(f"v{r.get('version')} on {r.get('date')}" for r in rb))
+        out[pth] = (meta, [r for r in rows if r], stale if st in ("draft", "submitted") else None, draft)
+
     # plan baseline
     pth = paths["baseline"]
     rb = data.get("rebaselines") or []
@@ -313,11 +354,33 @@ def build(data: dict, roadmap_rel: str, as_of: dt.date):
 def sync_roadmap(roadmap: Path, bundle: Path, producer: str, now: dt.datetime, roadmap_rel: str | None,
                  source_modified: str | None = None):
     data = yaml.safe_load(roadmap.read_text())
-    as_of = now.date()
     roadmap_rel = roadmap_rel or "outputs/plan/roadmap.yaml"
-    mtime = (dt.datetime.fromisoformat(source_modified.replace("Z", "+00:00")) if source_modified
-             else dt.datetime.fromtimestamp(roadmap.stat().st_mtime, dt.timezone.utc)).astimezone(dt.timezone.utc).replace(microsecond=0)
-    plan = build(data, roadmap_rel, as_of)
+    plan = build(data, roadmap_rel, now.date())
+    src = {"id": "roadmap", "resource": f"project://{roadmap_rel}", "title": "Engagement roadmap data"}
+    return apply(plan, bundle, producer, now, src, source_mtime(roadmap, source_modified), "roadmap")
+
+
+def source_mtime(path: Path, override: str | None) -> dt.datetime:
+    return (dt.datetime.fromisoformat(override.replace("Z", "+00:00")) if override
+            else dt.datetime.fromtimestamp(path.stat().st_mtime, dt.timezone.utc)).astimezone(dt.timezone.utc).replace(microsecond=0)
+
+
+def existing_ids(bundle: Path, dirs) -> dict:
+    """x-sd-id -> bundle path for concepts already in the given directories."""
+    out = {}
+    for sub in dirs:
+        for f in sorted((bundle / sub).glob("*.md")) if (bundle / sub).exists() else []:
+            if f.name in ("index.md", "log.md"):
+                continue
+            meta, _ = read_concept(f)
+            if meta and meta.get("x-sd-id") and meta.get("status") != "deprecated":
+                out.setdefault(str(meta["x-sd-id"]), f.relative_to(bundle).as_posix())
+    return out
+
+
+def apply(plan: dict, bundle: Path, producer: str, now: dt.datetime, src: dict, mtime: dt.datetime, kind: str):
+    """Write the planned concepts (owned keys + managed block), keep everything else, deprecate leftovers."""
+    as_of = now.date()
     now_s = now.replace(microsecond=0).isoformat().replace("+00:00", "Z")
     created, updated, deprecated = [], [], []
 
@@ -327,16 +390,15 @@ def sync_roadmap(roadmap: Path, bundle: Path, producer: str, now: dt.datetime, r
         new_meta = dict(meta or {})
         for k in list(new_meta):
             if k in OWNED and k not in owned and k not in ("generated", "stale_after"):
-                new_meta.pop(k)  # an owned key the roadmap no longer sets
+                new_meta.pop(k)  # an owned key the source no longer sets
         for k, v in owned.items():
             if v is None:
                 new_meta.pop(k, None)
             else:
                 new_meta[k] = v
-        # sources: own the `roadmap` entry, keep the rest
-        srcs = [s for s in (new_meta.get("sources") or []) if not (isinstance(s, dict) and s.get("id") == "roadmap")]
-        srcs.insert(0, {"id": "roadmap", "resource": f"project://{roadmap_rel}", "title": "Engagement roadmap data",
-                        "last_modified": mtime.isoformat().replace("+00:00", "Z")})
+        # sources: own this generator's entry, keep the rest
+        srcs = [x for x in (new_meta.get("sources") or []) if not (isinstance(x, dict) and x.get("id") == src["id"])]
+        srcs.insert(0, {**src, "last_modified": mtime.isoformat().replace("+00:00", "Z")})
         new_meta["sources"] = srcs
         if draft:
             new_meta["status"] = "draft"
@@ -374,19 +436,21 @@ def sync_roadmap(roadmap: Path, bundle: Path, producer: str, now: dt.datetime, r
         path.write_text(dump_frontmatter(ordered, keep) + new_body, encoding="utf-8")
         (created if meta is None else updated).append(rp)
 
-    # deprecate managed concepts that the roadmap no longer defines
+    # deprecate managed concepts that the source no longer defines
     by_id = {}
     for rp, (owned, *_r) in plan.items():
         by_id[owned["x-sd-id"]] = rp
-    for sub in ("outcomes", "plan/phases", "plan/milestones", "changes"):
+    for sub in MANAGED_DIRS[kind]:
         for f in sorted((bundle / sub).glob("*.md")) if (bundle / sub).exists() else []:
             r = f.relative_to(bundle).as_posix()
             if r in plan or f.name in ("index.md", "log.md"):
                 continue
             meta, body = read_concept(f)
-            if not meta or meta.get("type") not in ("Outcome", "Phase", "Milestone", "Deviation") \
+            if not meta or meta.get("type") not in MANAGED[kind] \
                     or meta.get("status") == "deprecated" or BEGIN not in body:
                 continue
+            if not any(x.get("id") == src["id"] for x in meta.get("sources") or [] if isinstance(x, dict)):
+                continue  # managed by the other generator
             meta["status"] = "deprecated"
             meta.pop("stale_after", None)  # retired knowledge is not due for review
             rep_path = by_id.get(meta.get("x-sd-id"))
@@ -394,10 +458,151 @@ def sync_roadmap(roadmap: Path, bundle: Path, producer: str, now: dt.datetime, r
                 meta["superseded_by"] = "/" + rep_path
             meta["generated"] = {"by": producer, "at": now_s}
             keep = {k: t for k, t in raw_chunks(f).items() if k not in ("status", "superseded_by", "generated", "stale_after")}
-            note = f"\n> No longer in the roadmap as of {fmt(as_of)}" + (f"; replaced by [{meta.get('x-sd-id')}]({rel(r, rep_path)})." if rep_path else ".") + "\n"
+            note = f"\n> No longer in the {kind} as of {fmt(as_of)}" + (f"; replaced by [{meta.get('x-sd-id')}]({rel(r, rep_path)})." if rep_path else ".") + "\n"
             f.write_text(dump_frontmatter(meta, keep) + note + body, encoding="utf-8")
             deprecated.append(r)
     return created, updated, deprecated
+
+
+# -------------------------------------------------------------------- raid ---
+def build_raid(raid: dict, bundle: Path, roadmap: dict | None):
+    """Return {bundle_path: (owned_meta, managed_body, stale_after, draft)} for every RAID item."""
+    eng = raid.get("engagement_id") or (roadmap or {}).get("engagement_id") or "engagement"
+    nxt = d(((roadmap or {}).get("reporting") or {}).get("next_report"))
+    stale = (nxt + dt.timedelta(days=3)).isoformat() if nxt else None
+    draft = bool(roadmap) and not d((roadmap.get("baseline") or {}).get("approved"))
+    known = existing_ids(bundle, ("risks", "assumptions", "issues"))
+    links = existing_ids(bundle, ("outcomes", "plan/phases", "plan/milestones", "changes", "risks", "assumptions", "issues"))
+    level = {"L": "low", "M": "medium", "H": "high"}
+    spec = {"risks": ("Risk", "risks"), "assumptions": ("Assumption", "assumptions"),
+            "issues": ("Issue", "issues"), "dependencies": ("Dependency", "assumptions")}
+    paths = {}
+    for key, (_t, folder) in spec.items():
+        for it in raid.get(key) or []:
+            text = it.get("statement") or it.get("what") or it["id"]
+            paths[it["id"]] = known.get(it["id"]) or f"{folder}/{it['id']}-{slug(text)}.md"
+    links.update(paths)
+
+    def link(src, iid):
+        return f"[{iid}]({rel(src, links[iid])})" if iid in links else str(iid)
+
+    def lst(src, v):
+        return ", ".join(link(src, x) for x in v or []) or "—"
+
+    out = {}
+    for key, (typ, _folder) in spec.items():
+        for it in raid.get(key) or []:
+            pth = paths[it["id"]]
+            st = str(it.get("state") or ("pending" if key == "dependencies" else "open")).lower()
+            text = it.get("statement") or it.get("what") or it["id"]
+            outs = it.get("outcomes") or it.get("unlocks") or []
+            meta = {"x-sd-engagement": eng, "type": typ, "title": f"{it['id']} — {text}",
+                    "description": (f"{it.get('provider')} provides: {text}" if key == "dependencies" else text)
+                    + ("" if text.endswith(".") else "."),
+                    "tags": [typ.lower()] + ([str(it["kind"])] if it.get("kind") else []),
+                    "x-sd-id": it["id"], "x-sd-state": st,
+                    "x-sd-outcomes": list(outs) or None,
+                    "x-sd-owner": it.get("owner") or it.get("provider"),
+                    "x-sd-need-by": d(it.get("need_by")).isoformat() if it.get("need_by") else None,
+                    "x-sd-rating": f"{level.get(str(it.get('likelihood'))[:1], '?')} likelihood, {level.get(str(it.get('impact'))[:1], '?')} impact"
+                    if key == "risks" else None}
+            if key == "risks":
+                rows = [f"**{text}.**", "",
+                        f"- **Outcomes at risk:** {lst(pth, outs)}",
+                        f"- **Rating:** likelihood {level.get(str(it.get('likelihood'))[:1], '—')}, impact {level.get(str(it.get('impact'))[:1], '—')}",
+                        f"- **What we're doing:** {it.get('mitigation', '—')}",
+                        f"- **Owner:** {it.get('owner', '—')} · **State:** {st}" + (f" → {link(pth, it['became'])}" if it.get("became") else "")]
+                hist = it.get("history") or []
+                if hist:
+                    rows.append("- **History:** " + "; ".join(
+                        f"{h.get('date')} {h.get('change')}" + (f" ({h['rating']})" if h.get("rating") else "")
+                        + (f": {h['note']}" if h.get("note") else "") for h in hist))
+            elif key == "assumptions":
+                rows = [f"**{text}.**", "",
+                        f"- **If it's false:** {it.get('if_false', '—')}",
+                        f"- **Outcomes affected:** {lst(pth, outs)}",
+                        f"- **Revisit if:** {it.get('revisit_trigger', '—')}",
+                        f"- **State:** {st}" + (f" → handled by {link(pth, it['resolved_by'])}" if it.get("resolved_by") else "")]
+            elif key == "issues":
+                rows = [f"**{text}.**", "",
+                        f"- **Kind:** {it.get('kind', 'blocker')} · **Severity:** {level.get(str(it.get('severity', 'M'))[:1], '—')}",
+                        f"- **Outcomes affected:** {lst(pth, outs)}",
+                        f"- **Unblocked when:** {it.get('unblock', '—')}",
+                        f"- **Owner:** {it.get('owner', '—')} · **Needed by:** {fmt(d(it.get('need_by')))} · **State:** {st}",
+                        f"- **From:** {link(pth, it['from_risk'])}" if it.get("from_risk") else None,
+                        f"- **Moved a date:** {link(pth, it['dev'])}" if it.get("dev") else None,
+                        f"- **Resolved {fmt(d(it.get('resolved')))}:** {it.get('resolution', '')}" if it.get("resolved") else None]
+            else:
+                rows = [f"**{it.get('provider', '—')} provides: {text}.**", "",
+                        f"- **Unlocks:** {lst(pth, outs)}",
+                        f"- **Needed by:** {fmt(d(it.get('need_by')))} · **Met:** {fmt(d(it.get('actual')))} · **State:** {st}",
+                        f"- **If late:** {it.get('if_late', '—')}",
+                        f"- **Caused:** {link(pth, it['dev'])}" if it.get("dev") else None]
+            if it.get("source"):
+                rows.append(f"- **Source:** {it['source']}")
+            live = st in ("open", "pending", "late")
+            out[pth] = (meta, [r for r in rows if r is not None], stale if live else None, draft)
+    return out
+
+
+def sync_raid(raid_path: Path, bundle: Path, producer: str, now: dt.datetime, raid_rel: str | None,
+              roadmap: Path | None, source_modified: str | None = None):
+    raid = yaml.safe_load(raid_path.read_text()) or {}
+    rm = yaml.safe_load(roadmap.read_text()) if roadmap and roadmap.exists() else None
+    raid_rel = raid_rel or "outputs/raid.yaml"
+    plan = build_raid(raid, bundle, rm)
+    src = {"id": "raid", "resource": f"project://{raid_rel}", "title": "RAID register"}
+    return apply(plan, bundle, producer, now, src, source_mtime(raid_path, source_modified), "raid")
+
+
+# ------------------------------------------------------------------ intake ---
+def build_intake(ledger: dict, bundle: Path, project: Path | None):
+    """One Input concept per IN-###: what it was, what it fed, where it is now, absorbed or not."""
+    eng = ledger.get("engagement_id") or "engagement"
+    links = existing_ids(bundle, ("outcomes", "changes", "risks", "assumptions", "issues"))
+    absorbed = {}
+    if project:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import intake  # type: ignore
+        cache = {}
+        for it in ledger.get("inputs") or []:
+            absorbed[it["id"]] = intake.absorption(project, it, cache)
+    out = {}
+    for it in ledger.get("inputs") or []:
+        pth = f"inputs/{it['id']}-{slug(Path(str(it.get('original_name', it['id']))).stem)}.md"
+        st = str(it.get("state") or "registered")
+        ok = absorbed.get(it["id"])
+        state = "absorbed" if ok and ok[0] and st == "triaged" else st
+        summary = it.get("summary") or it.get("original_name") or it["id"]
+        meta = {"x-sd-engagement": eng, "type": "Input", "title": f"{it['id']} — {it.get('original_name', '')}".strip(" —"),
+                "description": f"{str(it.get('kind', 'input')).capitalize()} received {it.get('received')}: {summary}"
+                + ("" if str(summary).endswith(".") else "."),
+                "tags": ["input", str(it.get("kind", "other"))], "x-sd-id": it["id"], "x-sd-state": state}
+        rows = [f"- **What it was:** {summary} ({it.get('kind', 'other')}, received {it.get('received')}, originally `{it.get('original_name', '')}`)",
+                f"- **Where it is now:** `{it.get('location', '')}`" + (" (registered in place by the workspace sweep)" if it.get("backfilled") else ""),
+                f"- **State:** {state}" + (f" — duplicate of {it['duplicate_of']}" if it.get("duplicate_of") else "")
+                + (f" — superseded by {it['superseded_by']}" if it.get("superseded_by") else "")]
+        if ok and not ok[0] and st == "triaged":
+            rows.append("- **Not yet absorbed:** " + "; ".join(ok[1]))
+        fed = []
+        for x in it.get("items") or []:
+            if x.get("state") != "routed":
+                continue
+            tgt = x.get("as")
+            where = f"[{tgt}]({rel(pth, links[tgt])})" if tgt in links else (tgt or f"`{x.get('to')}`")
+            fed.append(f"  - {x.get('kind')}: {x.get('text')} → {where}" + (f" ({x['ref']})" if x.get("ref") else ""))
+        if fed:
+            rows += ["- **What it fed:**"] + fed
+        out[pth] = (meta, rows, None, False)
+    return out
+
+
+def sync_intake(ledger_path: Path, bundle: Path, producer: str, now: dt.datetime, ledger_rel: str | None,
+                project: Path | None, source_modified: str | None = None):
+    ledger = yaml.safe_load(ledger_path.read_text()) or {}
+    plan = build_intake(ledger, bundle, project)
+    src = {"id": "intake", "resource": f"project://{ledger_rel or 'outputs/intake/ledger.yaml'}", "title": "Intake ledger"}
+    return apply(plan, bundle, producer, now, src, source_mtime(ledger_path, source_modified), "intake")
 
 
 # ------------------------------------------------------------------- index ---
@@ -459,6 +664,7 @@ SUBDIR_DESC = {
     "decisions/options": "alternatives considered, and why they were set aside",
     "changes": "deviations from the baseline and change requests",
     "risks": "risks to outcomes, and their state",
+    "issues": "blockers and open questions affecting outcomes now",
     "assumptions": "assumptions and dependencies the plan rests on",
     "architecture": "systems, platforms and data assets as built",
     "architecture/systems": "source systems and platforms",
@@ -467,6 +673,7 @@ SUBDIR_DESC = {
     "reports": "progress updates issued to the client",
     "lessons": "what we would do differently",
     "references": "external material",
+    "inputs": "every input the engagement received, what it fed and where it is now",
 }
 
 
@@ -567,7 +774,7 @@ def check(bundle: Path) -> int:
 
 
 def label(path: str) -> str:
-    m = re.match(r"^(DEV-\d+|CR-\d+|[OPM]\d+|baseline)", Path(path).stem)
+    m = re.match(r"^(DEV-\d+|CR-\d+|DEP-\d+|IN-\d+|[ARI]-\d+|[OPM]\d+|baseline)", Path(path).stem)
     return m.group(1) if m else Path(path).stem
 
 
@@ -581,6 +788,14 @@ def main() -> int:
     r.add_argument("--roadmap-path", help="roadmap path relative to the project root (default outputs/plan/roadmap.yaml)")
     r.add_argument("--source-modified", help="override the roadmap's last_modified (RFC 3339); default: file mtime")
     r.add_argument("--no-index", action="store_true"); r.add_argument("--no-log", action="store_true")
+    rd = sub.add_parser("raid"); rd.add_argument("raid", type=Path); rd.add_argument("bundle", type=Path)
+    rd.add_argument("--producer", required=True); rd.add_argument("--now"); rd.add_argument("--roadmap", type=Path)
+    rd.add_argument("--raid-path", help="register path relative to the project root (default outputs/raid.yaml)")
+    rd.add_argument("--source-modified"); rd.add_argument("--no-index", action="store_true"); rd.add_argument("--no-log", action="store_true")
+    ik = sub.add_parser("intake"); ik.add_argument("ledger", type=Path); ik.add_argument("bundle", type=Path)
+    ik.add_argument("--producer", required=True); ik.add_argument("--now"); ik.add_argument("--project", type=Path)
+    ik.add_argument("--ledger-path"); ik.add_argument("--source-modified"); ik.add_argument("--roadmap", type=Path)
+    ik.add_argument("--no-index", action="store_true"); ik.add_argument("--no-log", action="store_true")
     i = sub.add_parser("index"); i.add_argument("bundle", type=Path); i.add_argument("--roadmap", type=Path)
     lg = sub.add_parser("log"); lg.add_argument("bundle", type=Path); lg.add_argument("--entry", action="append", required=True)
     lg.add_argument("--date", type=dt.date.fromisoformat)
@@ -601,6 +816,30 @@ def main() -> int:
                 entries.append("**Update**: from the roadmap: " + ", ".join(f"[{label(p)}]({p})" for p in up))
             if dep:
                 entries.append("**Deprecation**: no longer in the roadmap: " + ", ".join(f"[{Path(p).stem}]({p})" for p in dep))
+            add_log(a.bundle, entries, now.date())
+        print(f"created {len(cr)}, updated {len(up)}, deprecated {len(dep)}, index files written {len(idx)}")
+        for p in cr: print("  + " + p)
+        for p in up: print("  ~ " + p)
+        for p in dep: print("  - " + p)
+        return 0
+    if a.cmd in ("raid", "intake"):
+        now = (dt.datetime.fromisoformat(a.now.replace("Z", "+00:00")) if a.now else dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+        a.bundle.mkdir(parents=True, exist_ok=True)
+        what = "the RAID register" if a.cmd == "raid" else "the intake ledger"
+        if a.cmd == "raid":
+            cr, up, dep = sync_raid(a.raid, a.bundle, a.producer, now, a.raid_path, a.roadmap, a.source_modified)
+        else:
+            cr, up, dep = sync_intake(a.ledger, a.bundle, a.producer, now, a.ledger_path, a.project, a.source_modified)
+        data = yaml.safe_load(a.roadmap.read_text()) if a.roadmap else None
+        idx = [] if a.no_index else build_indexes(a.bundle, data)
+        if not a.no_log and (cr or up or dep):
+            entries = []
+            if cr:
+                entries.append(f"**Creation**: {len(cr)} concepts from {what}: " + ", ".join(f"[{label(p)}]({p})" for p in cr))
+            if up:
+                entries.append(f"**Update**: from {what}: " + ", ".join(f"[{label(p)}]({p})" for p in up))
+            if dep:
+                entries.append(f"**Deprecation**: no longer in {what}: " + ", ".join(f"[{Path(p).stem}]({p})" for p in dep))
             add_log(a.bundle, entries, now.date())
         print(f"created {len(cr)}, updated {len(up)}, deprecated {len(dep)}, index files written {len(idx)}")
         for p in cr: print("  + " + p)
