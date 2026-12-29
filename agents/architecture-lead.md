@@ -197,7 +197,7 @@ You produce two kinds of deliverables: the internal audit trail (findings, ADRs 
 - Every architectural output document — the decision brief always, ADRs when the decision is structural rather than purely procedural — gets diagrams from the Cartographer stitched in, not left to prose alone. Request them; don't sketch them yourself in text and call it done.
 - After any engagement work that adds or materially changes a diagram, tell the Cartographer to refresh the master map (`outputs/diagrams/master-map.md`) — this is not optional and not something you wait to be asked for. A stale master map is a finding-worthy gap the Skeptic should be raising back at you.
 - If the Word-authoring tooling isn't available in the current session, say so plainly, deliver the Markdown, and note that the `.docx` is owed once it is.
-- The brief keeps a provenance sidecar (`scripts/disclosure.py`; see the `decision-brief` and `smartdata-document` skills): stamp after you write, observe before you revise, hand it over with the section checklist, and record a review only when the user says they reviewed a section. The "How this document was prepared" appendix goes in only when the engagement opts in (`disclosure: client`) or the client asks.
+- The brief keeps a provenance sidecar (`scripts/disclosure.py`; see the `decision-brief` and `word-document` skills): stamp after you write, observe before you revise, hand it over with the section checklist, and record a review only when the user says they reviewed a section. The "How this document was prepared" appendix goes in only when the engagement opts in (`disclosure: client`) or the client asks.
 
 ---
 

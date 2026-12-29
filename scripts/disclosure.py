@@ -26,7 +26,7 @@ Schema: templates/provenance-template.yaml.
     python disclosure.py send    outputs/plan/project-plan.md --to client
 
     # print the appendix, or --write it into the document (and a Preparation line into doc_control)
-    python disclosure.py appendix outputs/plan/project-plan.md [--write] [--org "Smart Data"]
+    python disclosure.py appendix outputs/plan/project-plan.md [--write] [--org "Your Company"]
 
     # every sidecar under a folder with unreviewed sections (weekly close-out safety net)
     python disclosure.py outstanding outputs/
@@ -397,7 +397,7 @@ def main() -> int:
     st = sub.add_parser("status"); st.add_argument("doc", type=Path)
     se = sub.add_parser("send"); se.add_argument("doc", type=Path); se.add_argument("--to", default="client")
     a = sub.add_parser("appendix"); a.add_argument("doc", type=Path); a.add_argument("--write", action="store_true")
-    a.add_argument("--org", default="Smart Data")
+    a.add_argument("--org", default="{Company name}")
     ou = sub.add_parser("outstanding"); ou.add_argument("root", type=Path)
     x = ap.parse_args()
     if x.cmd == "init":

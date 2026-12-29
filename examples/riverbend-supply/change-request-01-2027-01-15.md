@@ -1,5 +1,5 @@
 ---
-byline: "Prepared for: Riverbend Supply Co.  ·  Prepared by: Jordan Ames, Smart Data  ·  Issued 15 January 2027"
+byline: "Prepared for: Riverbend Supply Co.  ·  Prepared by: Jordan Ames, Example Consulting  ·  Issued 15 January 2027"
 title: "Change Request CR-01 — Midday Refresh for Sales Leaders"
 subtitle: "Mark Ellison asked for sales and margin figures refreshed at midday on trading days. This request sets out the options; we need a decision by 29 January."
 footer_title: "Riverbend Supply — Change Request CR-01 (worked example)"
@@ -81,7 +81,7 @@ Approving option A re-baselines the plan to **v1.1** with the dates above. Appro
 | Name | Role | Decision (approve option A / approve option B / reject / defer) | Date |
 |------|------|------------------------------------------------------------------|------|
 | Dana Whitaker | Chief Financial Officer, client sponsor | | |
-| Jordan Ames | Engagement Lead, Smart Data | | |
+| Jordan Ames | Engagement Lead, Example Consulting | | |
 
 > [!NOTE] WORKED EXAMPLE — FICTIONAL CLIENT
-> Riverbend Supply Co., its people and all figures are invented. This change request shows what a finished CR built from the architecture-lead plugin's change-request blueprint looks like in the Smart Data template.
+> Riverbend Supply Co., its people and all figures are invented. This change request shows what a finished CR built from the architecture-lead plugin's change-request blueprint looks like in the Word template.

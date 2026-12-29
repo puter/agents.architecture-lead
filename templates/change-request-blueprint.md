@@ -1,6 +1,6 @@
 # Change Request Blueprint
 
-> **What this is:** the content outline for a client-facing change request (`CR-##`): the document that asks the client to decide on a change to what the baselined plan promised, whether that's an outcome's date, what an outcome includes, or the budget. Like the plan and progress updates, it is **instantiated in the Smart Data document template** (`templates/smartdata/`) when produced.
+> **What this is:** the content outline for a client-facing change request (`CR-##`): the document that asks the client to decide on a change to what the baselined plan promised, whether that's an outcome's date, what an outcome includes, or the budget. Like the plan and progress updates, it is **instantiated in the Word document template** (`templates/word/`) when produced.
 >
 > **Who it's for:** the client sponsor who has to say yes or no. Write it to the standard in `templates/writing-for-the-customer.md`: **lead with the decision and what changes for them**, then why, then the options. Technical detail only to explain why an outcome would move, translated straight back.
 >
@@ -62,7 +62,7 @@ What approving means, plainly: "Approving option A re-baselines the plan to v1.1
 | Name | Role | Decision (approve option … / reject / defer) | Date |
 |------|------|----------------------------------------------|------|
 | | Client sponsor | | |
-| | Smart Data engagement lead | | |
+| | {Company name} engagement lead | | |
 
 ---
 *Produced by the Architecture Lead engagement workflow, Project Manager. Source of truth for the request's status and dates: `outputs/plan/roadmap.yaml` `change_requests`.*

@@ -1,6 +1,6 @@
 # Progress Update Blueprint
 
-> **What this is:** the content outline for the client-facing progress update, issued weekly or biweekly per the plan's Section 11. Like the plan, it is **instantiated in the Smart Data document template** (`templates/smartdata/`) when produced.
+> **What this is:** the content outline for the client-facing progress update, issued weekly or biweekly per the plan's Section 11. Like the plan, it is **instantiated in the Word document template** (`templates/word/`) when produced.
 >
 > **Who it's for:** the customer. Write it to the standard in `templates/writing-for-the-customer.md` — **lead with what the client can do now, what's coming, and what has changed for them**. Technical detail appears only to explain why an outcome is available, late, limited or blocked, and is always translated back into what it means for the client.
 >

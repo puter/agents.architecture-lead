@@ -8,7 +8,7 @@ description: >
   forecasts and actuals in outputs/plan/roadmap.yaml, records every
   departure from the baseline as a DEV-### deviation, renders the "where we
   are" roadmap, and produces a client-facing progress update instantiated in
-  the Smart Data document template.
+  the Word document template.
 metadata:
   version: "0.1.0"
 ---
@@ -31,7 +31,7 @@ The update tells the client sponsor **what they can do now, what's coming, what 
 - The previous progress update (to carry forward open deviations, decisions, "coming next")
 - The RAID register, `outputs/raid.yaml`
 - Anything the user tells you about the period
-- The Smart Data template in `templates/smartdata/`
+- The Word template in `templates/word/`
 
 ## Steps
 
@@ -48,15 +48,15 @@ The update tells the client sponsor **what they can do now, what's coming, what 
 2b. **Update outcome status** in your draft's Section 2 — available / in progress / later than planned / not started, with a plain sentence on what each means for the client right now (including partial availability).
 3. **Set overall status** using the rules in the blueprint's Section 1 (🟢/🟡/🔴 per schedule, scope, budget). Apply them literally; don't round a 🟡 up to 🟢.
 4. **Render.**
-   - Status strip (always): `python scripts/render_roadmap.py outputs/plan/roadmap.yaml --mode compact --as-of <report date> --width <profile text_width_in> -o outputs/updates/strip-<report date>.png` — width from `templates/smartdata/template-profile.yaml`.
+   - Status strip (always): `python scripts/render_roadmap.py outputs/plan/roadmap.yaml --mode compact --as-of <report date> --width <profile text_width_in> -o outputs/updates/strip-<report date>.png` — width from `templates/word/template-profile.yaml`.
    - Full roadmap (only when Section 2 is included, or for the appendix): `python scripts/render_roadmap.py outputs/plan/roadmap.yaml --mode status --as-of <report date> -o outputs/updates/roadmap-<report date>.png`
    - `python scripts/render_roadmap.py outputs/plan/roadmap.yaml --as-of <report date> --milestone-table` → paste into Section 4.
    - `python scripts/render_roadmap.py outputs/plan/roadmap.yaml --raid-table asks` → Section 5 (then add a line for each CR awaiting a decision).
    - `python scripts/render_roadmap.py outputs/plan/roadmap.yaml --raid-table update-risks --since <previous report date>` → Section 7 (changes only).
    Look at the image before using it.
-5. **Provenance.** When you start drafting, run `python scripts/disclosure.py init <doc>.md --kind progress-update`; after every write or revision, `disclosure.py stamp <doc>.md --by project-manager` with the files and IN IDs it was written from (`--input`) and the library concepts the librarian returned (`--concepts`); and *before* every revision, `disclosure.py observe <doc>.md`, so the user's own edits are recorded as edits. See `smartdata-document`, "AI usage disclosure". Progress updates are reviewed as a whole document.
+5. **Provenance.** When you start drafting, run `python scripts/disclosure.py init <doc>.md --kind progress-update`; after every write or revision, `disclosure.py stamp <doc>.md --by project-manager` with the files and IN IDs it was written from (`--input`) and the library concepts the librarian returned (`--concepts`); and *before* every revision, `disclosure.py observe <doc>.md`, so the user's own edits are recorded as edits. See `word-document`, "AI usage disclosure". Progress updates are reviewed as a whole document.
    **Draft** `outputs/updates/progress-update-<NN>-<report date>.md` following `templates/progress-update-blueprint.md` and the Markdown conventions in `scripts/build_docx.py` — front matter for the title block (no document-control table, so the status strip lands in the top half of page 1), `> [!WARNING] DEV-### — …` for each deviation block. Translate the internal close-outs into client language: drop per-role burn and internal-only detail, keep every deviation. If there are no deviations, say so explicitly in Section 1 and Section 3.
-6. **Instantiate in the Smart Data template** → same name, `.docx`, by running the `smartdata-document` skill. **The `.docx` is the deliverable.** Embed the status strip at full text width at the top of Section 1, directly under the header, so it and the at-a-glance summary share the top half of page 1. Embed the full roadmap in Section 2 or the appendix only if used.
+6. **Instantiate in the Word template** → same name, `.docx`, by running the `word-document` skill. **The `.docx` is the deliverable.** Embed the status strip at full text width at the top of Section 1, directly under the header, so it and the at-a-glance summary share the top half of page 1. Embed the full roadmap in Section 2 or the appendix only if used.
 7. **Review and present.** Run the self-check in `templates/writing-for-the-customer.md`, reading page 1 as the client sponsor; rewrite anything that fails. Open the `.docx` and check it. Present it with a short summary of what changed since last report — especially new deviations and anything needing a client decision. Sending it to the client is the user's call. Hand it over with `disclosure.py status`, record the review only when the user says they reviewed it, and run `disclosure.py send` when they say it went out.
 8. **Log** one line in `outputs/updates/log.md`: update #, date, overall status, open DEV ids.
 9. **Update the library.** Dispatch the `librarian` (or run `library-sync`) to fold this update, the roadmap changes and any new deviations, risks, decisions or definitions into the engagement's OKF library.

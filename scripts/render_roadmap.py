@@ -56,15 +56,15 @@ from pathlib import Path
 
 # ---------------------------------------------------------------- palette ---
 # Neutral defaults. Override any of these under `style.colors` in roadmap.yaml
-# to match the Smart Data template's brand colours.
+# to match your Word template's colours.
 DEFAULT_COLORS = {
-    "done": "#1F3A5F",        # completed portion of a phase
-    "remaining": "#9DB4CF",   # remaining portion of a phase
+    "done": "#1F2937",        # completed portion of a phase
+    "remaining": "#D1D5DB",   # remaining portion of a phase
     "baseline": "#C9CED6",    # ghost baseline bar / ghost milestone
     "deviation": "#D9822B",   # anything that departs from baseline
     "late": "#C0392B",        # past due and not complete
     "today": "#C0392B",       # today line
-    "milestone": "#1F3A5F",
+    "milestone": "#1F2937",
     "text": "#1E1E1E",
     "muted": "#6B7280",
     "grid": "#E5E7EB",

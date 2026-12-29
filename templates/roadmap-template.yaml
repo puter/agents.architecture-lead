@@ -37,14 +37,14 @@ time_tracking:                # optional — where this engagement's work eviden
   timesheet_project: "RVB-2026-01"                           # the code your timesheet uses
 
 document_template:            # optional — which company Word template client documents use
-  template: templates/smartdata/Smartdata_Word_Template_v1.1.docx   # default when omitted
-  profile: templates/smartdata/template-profile.yaml
+  template: templates/word/word-template.docx   # default when omitted
+  profile: templates/word/template-profile.yaml
 
 disclosure: internal          # internal (default) | client — append the AI usage disclosure
                               #   ("How this document was prepared") to client documents
 
-style:                        # optional — match the Smart Data template
-  colors: {}                  # e.g. { done: "#00334E", deviation: "#E87722" }
+style:                        # optional — match the Word template
+  colors: {}                  # e.g. { done: "#1F2937", deviation: "#D4A017" }
   font: null                  # e.g. "Segoe UI"
 
 outcomes:                     # used by the documents; the renderer ignores this block
@@ -99,7 +99,7 @@ deviations:
     baseline_to_forecast: "M2 22 Jan → 29 Jan; M3 26 Feb → 5 Mar"
     response: recovering        # absorbed | recovering | cr_raised
     response_detail: "Dashboard design starts in parallel on sample data so testing (M4) and go-live (M5) hold"
-    owner: Smart Data PM
+    owner: Engagement PM
     status: new                 # new (first reported) | open | closed
   - id: DEV-002
     raised: 2027-01-15

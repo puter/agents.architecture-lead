@@ -6,13 +6,13 @@
 
 Build the three capabilities as **one data spine plus two documents**: a RAID register in its own file, `outputs/raid.yaml` (v0.9.0), a change-request skill that reads and writes it (v0.9.0), then an AI usage disclosure kept internally and shown to a client only on request (v0.10.0), together with intake and the relevance sweep. Almost everything hooks into machinery that already exists: `DEV-###`/`CR-##` IDs, `render_roadmap.py --check`, the librarian's `Risk`/`Assumption`/`Dependency`/`Change Request` concept types, and `build_docx.py`. No new agents are needed.
 
-One gap found while reading: `skills/smartdata-document/SKILL.md` tells the builder to use `--set`, `cover_map` and `--skip-example-banner`, but `scripts/build_docx.py` implements none of them. Worth fixing in the same release (details in Part 2).
+One gap found while reading: `skills/word-document/SKILL.md` tells the builder to use `--set`, `cover_map` and `--skip-example-banner`, but `scripts/build_docx.py` implements none of them. Worth fixing in the same release (details in Part 2).
 
 ## Part 1: Plan
 
 ### What exists today
 
-The pieces are scattered rather than missing. IDs `A-##`, `DEP-##`, `R-##` and `CR-##` are defined in `templates/project-plan-blueprint.md` but only assigned at plan time (`skills/project-plan/SKILL.md` step 1b). Risks and assumptions live as prose tables in plan sections 8 and 9 and update section 7. Practical Planner assumptions land in `outputs/discovery-findings.md` with no ID. Blockers live only in weekly close-outs. The librarian rebuilds `Risk`/`Assumption`/`Dependency` concepts by reading documents, not from structured data. `CR-##` is referenced by `progress-update` and `project-plan` re-baselining, and `smartdata-document` lists "a change request" as a client document, but no blueprint or skill produces one.
+The pieces are scattered rather than missing. IDs `A-##`, `DEP-##`, `R-##` and `CR-##` are defined in `templates/project-plan-blueprint.md` but only assigned at plan time (`skills/project-plan/SKILL.md` step 1b). Risks and assumptions live as prose tables in plan sections 8 and 9 and update section 7. Practical Planner assumptions land in `outputs/discovery-findings.md` with no ID. Blockers live only in weekly close-outs. The librarian rebuilds `Risk`/`Assumption`/`Dependency` concepts by reading documents, not from structured data. `CR-##` is referenced by `progress-update` and `project-plan` re-baselining, and `word-document` lists "a change request" as a client document, but no blueprint or skill produces one.
 
 ### 1. RAID log
 
@@ -50,7 +50,7 @@ The pieces are scattered rather than missing. IDs `A-##`, `DEP-##`, `R-##` and `
 
 **Data.** A `change_requests:` block in `roadmap.yaml` (id, raised, from_deviations, status draft/submitted/approved/rejected/withdrawn, proposed dates per milestone, decided_on, decided_by). Optional renderer work: `render_roadmap.py --cr CR-01` draws baseline vs proposed.
 
-**Hooks.** progress-update invokes it when a deviation's response is `cr_raised`. `--check` fails if a `rebaselines` entry names a CR that isn't `approved`. Approval is recorded only when the user says the client approved, same rule as the baseline. The library gets the `Change Request` concept without hours (the librarian never stores hours). Output is a `.docx` via `smartdata-document`, using the warning callout for the impact summary.
+**Hooks.** progress-update invokes it when a deviation's response is `cr_raised`. `--check` fails if a `rebaselines` entry names a CR that isn't `approved`. Approval is recorded only when the user says the client approved, same rule as the baseline. The library gets the `Change Request` concept without hours (the librarian never stores hours). Output is a `.docx` via `word-document`, using the warning callout for the impact summary.
 
 ### 3. AI usage disclosure
 
@@ -61,14 +61,14 @@ The pieces are scattered rather than missing. IDs `A-##`, `DEP-##`, `R-##` and `
 
 **Rendering.** A small `scripts/disclosure.py` turns the sidecar into an appendix ("How this document was prepared": section, drafted by, reviewed by, sources and their trust) plus one `doc_control` line. No `build_docx.py` change is needed; it's ordinary Markdown with an info callout.
 
-**Hooks.** `smartdata-document` Step 2 appends the disclosure only when the engagement opts in (for example `disclosure: client` in `roadmap.yaml`); otherwise the sidecar stays in `outputs/`. `decision-brief`, `project-plan`, `progress-update` and `change-request` start a sidecar when drafting. The librarian returns used concepts in a structured list. Add standard client wording to `writing-for-the-customer.md` (for example, "agent-maintained, not independently verified").
+**Hooks.** `word-document` Step 2 appends the disclosure only when the engagement opts in (for example `disclosure: client` in `roadmap.yaml`); otherwise the sidecar stays in `outputs/`. `decision-brief`, `project-plan`, `progress-update` and `change-request` start a sidecar when drafting. The librarian returns used concepts in a structured list. Add standard client wording to `writing-for-the-customer.md` (for example, "agent-maintained, not independently verified").
 
 ### Release sequence
 
 | Release | Scope | Main files |
 | --- | --- | --- |
 | v0.9.0 | RAID register, checks, library sync; change-request skill and blueprint; fix the builder/skill drift | `templates/raid-template.yaml` (schema for `outputs/raid.yaml`), `skills/raid-log/`, `skills/change-request/`, `templates/change-request-blueprint.md`, `scripts/render_roadmap.py`, `scripts/okf_sync.py`, `scripts/build_docx.py`, agent and skill edits above |
-| v0.10.0 | Provenance release: AI usage disclosure, intake (inbox, ledger, triage), relevance sweep | `scripts/disclosure.py`, provenance schema, `skills/intake/`, `scripts/intake.py`, `workspace-maintenance`, `requirements-gathering`, `smartdata-document`, `writing-for-the-customer.md`, librarian output format, `templates/library-types.md` |
+| v0.10.0 | Provenance release: AI usage disclosure, intake (inbox, ledger, triage), relevance sweep | `scripts/disclosure.py`, provenance schema, `skills/intake/`, `scripts/intake.py`, `workspace-maintenance`, `requirements-gathering`, `word-document`, `writing-for-the-customer.md`, librarian output format, `templates/library-types.md` |
 | Each | Extend the Riverbend example and `tests/scenario-acme-retail.md` | `examples/riverbend-supply/` (a CR-01, raid.yaml, an intake ledger) |
 
 Nothing ships ahead of the spec, so each release can be judged as a whole.
@@ -152,15 +152,15 @@ Each of these reuses the RAID register or the provenance sidecar, which is why t
 
 ## Part 2: How templates become documents
 
-The plugin separates **what a document says** from **how it looks**. Content comes from a blueprint drafted as Markdown; every visual comes from the company's own `.docx`, reused component by component rather than imitated (`skills/smartdata-document/SKILL.md`, "The split").
+The plugin separates **what a document says** from **how it looks**. Content comes from a blueprint drafted as Markdown; every visual comes from the company's own `.docx`, reused component by component rather than imitated (`skills/word-document/SKILL.md`, "The split").
 
 ### The four pieces
 
 | Piece | File | Role |
 | --- | --- | --- |
-| Template | `templates/smartdata/Smartdata_Word_Template_v1.1.docx` | Source of page setup, header logo, footer, styles, list numbering and table designs. Its body is a usage guide that gets thrown away. |
+| Template | `templates/word/word-template.docx` | Source of page setup, header logo, footer, styles, list numbering and table designs. Its body is a usage guide that gets thrown away. |
 | Inspector | `scripts/inspect_template.py` | Reads the template and writes `template-report.md` (evidence) and a draft profile (a guess). |
-| Profile | `templates/smartdata/template-profile.yaml` | The hand-corrected contract: Markdown element → template style, which components to clone, footer placeholders, roadmap palette, notes. Pinned by `template_sha256`. |
+| Profile | `templates/word/template-profile.yaml` | The hand-corrected contract: Markdown element → template style, which components to clone, footer placeholders, roadmap palette, notes. Pinned by `template_sha256`. |
 | Blueprint | `templates/project-plan-blueprint.md`, `templates/progress-update-blueprint.md` | Section structure and writing rules for each document type, written to `templates/writing-for-the-customer.md`. |
 
 ### Understanding the template (once per version)
@@ -168,7 +168,7 @@ The plugin separates **what a document says** from **how it looks**. Content com
 1. The skill hashes the template and skips this step if the profile's `template_sha256` still matches.
 2. `inspect_template.py` reports page size, margins and **usable text width** (6.5 in here), theme colours and fonts, every style, the styles the template's own sample body uses in order, cover content before the first page break, placeholders (`[Bracketed]`, `{{Braced}}`, `«Merge»`) and Word content controls, and header/footer text.
 3. The template is rendered to page images (LibreOffice → PDF → PNG) and looked at, because the report says which styles exist but the pictures show how the template intends them used.
-4. The profile is corrected by hand. For Smart Data, that pass discovered things a style list can't tell you: bullets are `Normal` paragraphs with list numbering (num_id 2), not `List Bullet`; the standard table is body table 0 with a navy header and alternating rows; callouts are title+text style pairs whose borders join into a box; the logo lives in the header. These are recorded under `prototypes:` and `notes:`.
+4. The profile is corrected by hand. For the bundled template, that pass discovered things a style list can't tell you: bullets are `Normal` paragraphs with list numbering (num_id 2), not `List Bullet`; the standard table is body table 0 with a dark header and alternating rows; callouts are title+text style pairs whose borders join into a box; the logo lives in the header. These are recorded under `prototypes:` and `notes:`.
 
 ### Instantiating a document (`scripts/build_docx.py`)
 
@@ -190,9 +190,9 @@ The builder itself is company-agnostic; everything company-specific is in the pr
 
 What it takes in practice:
 
-- **Hard-coded Smart Data paths.** The skill name, `project-plan`, `progress-update` and the agent prompts all name `templates/smartdata/`. A clean route is a `document_template:` key in `roadmap.yaml` (or an engagement config) that the skills resolve, with Smart Data as default.
+- **Hard-coded template paths.** The skill name, `project-plan`, `progress-update` and the agent prompts all name `templates/word/`. A clean route is a `document_template:` key in `roadmap.yaml` (or an engagement config) that the skills resolve, with the bundled template as default.
 - **The template must contain samples.** Prototypes are harvested from the template body, so a template with no sample bullet or table gives the builder nothing to clone. Lists then fall back to body text, tables to pipe-separated paragraphs.
-- **Cover pages and content controls aren't filled.** The builder clears the whole body, so a separate cover page or a content-control form would be lost. The skill describes `cover_map` and `--set` for this, but `build_docx.py` doesn't implement them (its CLI takes only markdown, `--template`, `--profile`, `-o`). Smart Data doesn't need it because its cover is the title block, but most corporate templates would.
+- **Cover pages and content controls aren't filled.** The builder clears the whole body, so a separate cover page or a content-control form would be lost. The skill describes `cover_map` and `--set` for this, but `build_docx.py` doesn't implement them (its CLI takes only markdown, `--template`, `--profile`, `-o`). The bundled template doesn't need it because its cover is the title block, but most corporate templates would.
 - **Draft-profile schema mismatch.** `inspect_template.py` writes keys like `bullet: List Bullet`, `table_style` and `keep_cover`, while `build_docx.py` reads `prototypes:` (`num_id`, `index`) and `footer_placeholders:`. The hand-correction step is where that gap gets closed today; making the inspector emit `prototypes` candidates would make a new company mostly automatic.
 - **Single-section assumption.** Text width is taken from the last section, and only headers/footers are searched for placeholders. Templates with landscape sections or first-page variants need more care.
 

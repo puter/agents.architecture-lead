@@ -6,9 +6,9 @@ footer_title: "Riverbend Supply — Project Plan, Baseline v1.0 (worked example)
 doc_control:
   Version: "Baseline v1.0"
   Status: "Approved 1 December 2026 by Dana Whitaker, CFO"
-  Prepared by: "Jordan Ames, Engagement Lead, Smart Data"
+  Prepared by: "Jordan Ames, Engagement Lead, Example Consulting"
   Client sponsor: "Dana Whitaker, Chief Financial Officer"
-  Distribution: "Dana Whitaker; Luis Ortega (Controller); Mark Ellison (VP Sales); Priya Raman (IT Manager); Smart Data project team"
+  Distribution: "Dana Whitaker; Luis Ortega (Controller); Mark Ellison (VP Sales); Priya Raman (IT Manager); Example Consulting project team"
 ---
 
 ## 1. Executive Summary
@@ -130,7 +130,7 @@ What Riverbend will be able to do once we've delivered, how you'll know, and whe
 - **What it depends on:** Priya plus one IT colleague, ~12 hours each for handover training (DEP-05).
 - **Deliverables:** D8 — Trained users; D9 — Operations runbook and handover.
 - **Milestone:** M5 — Live for all branches; Riverbend team running it.
-- **How you'll know it's done:** all 14 branch managers can log in and see their branch; Riverbend IT has handled a full week of daily operation with Smart Data only observing.
+- **How you'll know it's done:** all 14 branch managers can log in and see their branch; Riverbend IT has handled a full week of daily operation with Example Consulting only observing.
 - **Your involvement:** all branch managers, a 45-minute session each; Priya and colleague as above.
 
 ---
@@ -159,7 +159,7 @@ What Riverbend will be able to do once we've delivered, how you'll know, and whe
 | D6 | Branch performance dashboard | See yesterday's sales and margin for your branch every morning | P4 | Pilot managers confirm it meets their needs | Mark Ellison |
 | D7 | Sales margin self-service view | Answer margin questions by customer, product or branch yourself | P4 | Sales leaders confirm it meets their needs | Mark Ellison |
 | D8 | Trained users | Use the dashboards confidently from day one | P5 | All managers trained | Mark Ellison |
-| D9 | Operations runbook and handover | Run and change the solution without Smart Data | P5 | Riverbend IT completes a week of operation | Priya Raman |
+| D9 | Operations runbook and handover | Run and change the solution without Example Consulting | P5 | Riverbend IT completes a week of operation | Priya Raman |
 
 ---
 
@@ -167,7 +167,7 @@ What Riverbend will be able to do once we've delivered, how you'll know, and whe
 
 **Team**
 
-| Riverbend | | Smart Data | |
+| Riverbend | | Example Consulting | |
 |---|---|---|---|
 | Dana Whitaker | Sponsor; approves plan and go-live | Jordan Ames | Engagement lead and project manager |
 | Luis Ortega | Owns the margin definition; signs off the numbers | Data architect | Overall design; reconciliation |
@@ -176,7 +176,7 @@ What Riverbend will be able to do once we've delivered, how you'll know, and whe
 
 **Decisions and sign-offs**
 
-| Decision / sign-off | Smart Data | Dana | Luis | Mark | Priya |
+| Decision / sign-off | Example Consulting | Dana | Luis | Mark | Priya |
 |---------------------|-----------|------|------|------|-------|
 | Plan and any change requests | R | A | C | C | C |
 | Margin definition | C | I | A | C | I |
@@ -249,7 +249,7 @@ What Riverbend will be able to do once we've delivered, how you'll know, and whe
 - **Progress updates** every other Friday, by email to the distribution list. Each opens with a one-glance picture of where we are on the roadmap above, then says what you can do now, what's coming next, anything that has changed from this plan, and what we need from you.
 - **Status call** every other Monday, 30 minutes — Dana, Priya, Jordan; others as needed.
 - **Steering review** at M3 and before go-live — Dana, Luis, Mark, Priya, Jordan.
-- **Escalation:** Jordan Ames first; Smart Data practice lead if unresolved within two business days.
+- **Escalation:** Jordan Ames first; Example Consulting practice lead if unresolved within two business days.
 
 **When reality departs from this plan**
 - Any change to an outcome's date, to what you're getting, or to the budget is recorded as a **deviation** and shown in the next progress update — on the roadmap and described as what changes for you.
@@ -271,7 +271,7 @@ Approving this plan sets **Baseline v1.0**: the outcomes above, on these dates, 
 | | Name | Signature | Date |
 |---|---|---|---|
 | Client sponsor | Dana Whitaker, CFO, Riverbend Supply Co. | *approved* | 1 Dec 2026 |
-| Engagement lead | Jordan Ames, Smart Data | *approved* | 1 Dec 2026 |
+| Engagement lead | Jordan Ames, Example Consulting | *approved* | 1 Dec 2026 |
 
 > [!NOTE] WORKED EXAMPLE — FICTIONAL CLIENT
-> Riverbend Supply Co., its people and all figures are invented. This document shows what a finished project plan built from the architecture-lead plugin's project-plan blueprint looks like in the Smart Data template.
+> Riverbend Supply Co., its people and all figures are invented. This document shows what a finished project plan built from the architecture-lead plugin's project-plan blueprint looks like in the Word template.

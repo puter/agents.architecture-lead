@@ -45,7 +45,7 @@ Create directories only when there is something to put in them. Reuse names alre
 | `type` | One file per | Key body sections | Typical source |
 |---|---|---|---|
 | `Engagement` | engagement | Problem · Scope · Current state · Key links | decision brief §1, plan §1/§3, latest progress update |
-| `Stakeholder` | client or Smart Data person with a role | Role · Decides / signs off · Involvement | plan §7, discovery findings |
+| `Stakeholder` | client or consultancy person with a role | Role · Decides / signs off · Involvement | plan §7, discovery findings |
 | `Outcome` | plan outcome (`O#`) | What the business can do · How they'll know · Delivered in · State and history | `roadmap.yaml` `outcomes`, plan §2, progress updates §2 |
 | `Phase` | plan phase (`P#`) | Outcomes delivered · Dates (baseline / current) · Exit criteria · State | `roadmap.yaml`, plan §5 |
 | `Milestone` | plan milestone (`M#`) | What's true when hit · Baseline / expected / actual · Sign-off | `roadmap.yaml`, plan §6 |

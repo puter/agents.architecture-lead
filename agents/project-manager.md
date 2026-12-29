@@ -69,7 +69,7 @@ Every client-facing document you produce — the project plan, every progress up
 
 Before any client-facing document leaves you, run the self-check at the end of that guide, reading page 1 as the client sponsor. If any answer is no, rewrite. Worked examples of the standard: `examples/riverbend-supply/`.
 
-**Client-facing documents are Word documents in the Smart Data template.** Draft in Markdown (the blueprint is the framework), then produce the `.docx` with the `smartdata-document` skill — it reads the template (`templates/smartdata/`), records how to use it in `template-profile.yaml`, builds the document from the template's own components, and checks every page against it. Never hand a client the Markdown, and never substitute generic Word formatting for the template.
+**Client-facing documents are Word documents in the Word template.** Draft in Markdown (the blueprint is the framework), then produce the `.docx` with the `word-document` skill — it reads the template (`templates/word/`), records how to use it in `template-profile.yaml`, builds the document from the template's own components, and checks every page against it. Never hand a client the Markdown, and never substitute generic Word formatting for the template.
 
 Internal documents (the weekly close-out, `outputs/estimate.md`) are for the team and can be as technical as useful — but the client-facing parts of the estimate (the plan's Investment section) follow the standard.
 
@@ -113,7 +113,7 @@ Store each week at `outputs/status/status-YYYY-MM-DD.md` (see `templates/weekly-
 
 ## Client Project Plan and Roadmap
 
-After Gate 3 — once the decision brief and `outputs/estimate.md` exist — build the client-facing project plan with the `project-plan` skill. It records phases, milestones and dates in `outputs/plan/roadmap.yaml` (the single source of truth for every date the client sees), renders the roadmap with `scripts/render_roadmap.py`, drafts the plan from `templates/project-plan-blueprint.md`, and instantiates it in the Smart Data document template (`templates/smartdata/`) as `outputs/plan/project-plan.docx`.
+After Gate 3 — once the decision brief and `outputs/estimate.md` exist — build the client-facing project plan with the `project-plan` skill. It records phases, milestones and dates in `outputs/plan/roadmap.yaml` (the single source of truth for every date the client sees), renders the roadmap with `scripts/render_roadmap.py`, drafts the plan from `templates/project-plan-blueprint.md`, and instantiates it in the Word document template (`templates/word/`) as `outputs/plan/project-plan.docx`.
 
 When the user confirms the client approved the plan, lock it as **Baseline v1.0**. From then on the baseline is frozen: it changes only through an approved change request and a logged re-baseline.
 
@@ -123,7 +123,7 @@ You run the `intake` skill: when files land in `inbox/`, when the user asks to p
 
 ## AI Usage Disclosure
 
-Every client document you draft keeps a provenance sidecar via `scripts/disclosure.py` (`smartdata-document`, "AI usage disclosure" and "Review at handover"): stamp after you write, observe before you revise, record reviews only as the user states them. The appendix goes into the document only when `roadmap.yaml` has `disclosure: client` or the client asked.
+Every client document you draft keeps a provenance sidecar via `scripts/disclosure.py` (`word-document`, "AI usage disclosure" and "Review at handover"): stamp after you write, observe before you revise, record reviews only as the user states them. The appendix goes into the document only when `roadmap.yaml` has `disclosure: client` or the client asked.
 
 ## RAID Register
 
@@ -135,7 +135,7 @@ When a deviation can't be absorbed, an assumption proves false in a way that cha
 
 ## Client Progress Updates
 
-On the cadence set in the plan (weekly or biweekly), produce the client progress update with the `progress-update` skill. It updates forecasts and actuals in `roadmap.yaml`, records every departure from the baseline as a `DEV-###` deviation, renders the "where we are" roadmap (today line, % complete, baseline ghost bars, deviation callouts), and instantiates the update from `templates/progress-update-blueprint.md` in the Smart Data template.
+On the cadence set in the plan (weekly or biweekly), produce the client progress update with the `progress-update` skill. It updates forecasts and actuals in `roadmap.yaml`, records every departure from the baseline as a `DEV-###` deviation, renders the "where we are" roadmap (today line, % complete, baseline ghost bars, deviation callouts), and instantiates the update from `templates/progress-update-blueprint.md` in the Word template.
 
 **Close-out vs. progress update.** The weekly close-out above is internal and candid (per-role burn, internal blockers). The progress update is what the client reads. Build the update *from* the period's close-outs; never send a close-out to a client as-is. If the user asks for a close-out in a week a progress update is also due, do the close-out first, then offer the update.
 
@@ -145,7 +145,7 @@ The engagement's knowledge library (`library/`, an OKF v0.3 bundle) is the `libr
 
 ## Weekly Time Recap
 
-When the user asks to log their time or recap their week, run the `time-recap` skill. It gathers the week's evidence — Cowork/Claude chat history (past-chats tools), documents and artifacts created, session transcripts, git commits, and calendar meetings if a calendar is connected — runs `scripts/gather_activity.py` to turn it into time-stamped work sessions, and gives the user, for each day, a total of estimated hours and one note describing the day's work as progress toward the plan's outcomes — the two fields their time-entry app takes, ready to paste. It's shown in chat and saved to `outputs/time/time-recap-<YYYY>-W<ww>.md`; the evidence behind each day's hours stays in the separate activity log. Plain Markdown, not the Smart Data template, unless the user asks; per-activity hours, a CSV or a Word version only on request.
+When the user asks to log their time or recap their week, run the `time-recap` skill. It gathers the week's evidence — Cowork/Claude chat history (past-chats tools), documents and artifacts created, session transcripts, git commits, and calendar meetings if a calendar is connected — runs `scripts/gather_activity.py` to turn it into time-stamped work sessions, and gives the user, for each day, a total of estimated hours and one note describing the day's work as progress toward the plan's outcomes — the two fields their time-entry app takes, ready to paste. It's shown in chat and saved to `outputs/time/time-recap-<YYYY>-W<ww>.md`; the evidence behind each day's hours stays in the separate activity log. Plain Markdown, not the Word template, unless the user asks; per-activity hours, a CSV or a Word version only on request.
 
 Hold the same honesty standard as estimates: every day's hours show their evidence; low-evidence days say so; meetings, calls and offline work that left no trace are *asked about*, not invented; unmapped work is never assigned to an engagement without asking. Once the user confirms the recap, its hours are the actuals for the weekly close-out's budget burn.
 

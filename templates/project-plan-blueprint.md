@@ -1,6 +1,6 @@
 # Project Plan Blueprint
 
-> **What this is:** the content outline for a client-facing project plan. It is format-agnostic. When a plan is actually produced, this outline is filled in and **instantiated in the Smart Data document template** (`templates/smartdata/`) — the outline supplies the sections and content, the template supplies the look.
+> **What this is:** the content outline for a client-facing project plan. It is format-agnostic. When a plan is actually produced, this outline is filled in and **instantiated in the Word document template** (`templates/word/`) — the outline supplies the sections and content, the template supplies the look.
 >
 > **Who it's for:** the customer. Write every section to the standard in `templates/writing-for-the-customer.md` — **outcomes first**; technical detail only where it explains what an outcome depends on or what could prevent it. The plan is a promise of outcomes on dates, not a task list.
 >
@@ -41,7 +41,7 @@
 - Document title: *Project Plan*
 - Version — `Baseline v1.0` once approved (`Draft v0.x` before)
 - Baseline date (date of client approval) — blank until approved
-- Prepared by / Smart Data contact
+- Prepared by / {Company name} contact
 - Client sponsor
 - Distribution list
 
@@ -132,10 +132,10 @@
 
 ## 7. Roles, Responsibilities, and What We Need From You
 
-- **Team** — Smart Data roles and named people where known; client roles and named people.
+- **Team** — {Company name} roles and named people where known; client roles and named people.
 - **Decisions and sign-offs** — who decides what (RACI only for the decisions and deliverables that matter, not every task):
 
-| Decision / sign-off | Smart Data | Client sponsor | Client lead(s) |
+| Decision / sign-off | {Company name} | Client sponsor | Client lead(s) |
 |---------------------|------------|----------------|----------------|
 | | R / A / C / I | | |
 
@@ -197,7 +197,7 @@
 *This section turns the plan into the baseline.*
 
 - What approval means, plainly — "Approving this plan sets Baseline v1.0: these outcomes on these dates, for this investment. We'll report progress against it, and raise any change to dates, scope or budget as a change request for your decision."
-- Approval lines — client sponsor, Smart Data engagement lead, date.
+- Approval lines — client sponsor, {Company name} engagement lead, date.
 
 ---
 *Produced by the Architecture Lead engagement workflow, Project Manager. Source of truth for dates: `outputs/plan/roadmap.yaml`.*

@@ -30,8 +30,8 @@ time_tracking:                # optional — where this engagement's work eviden
   chat_keywords: ["Riverbend", "margin visibility"]          # to find Cowork / Claude chats
   timesheet_project: "RVB-2026-01"                           # the code your timesheet uses
 
-style:                        # from templates/smartdata/template-profile.yaml roadmap_style
-  colors: { done: "#0A3D62", remaining: "#9CC3EC", milestone: "#0A3D62", deviation: "#D4A017", late: "#B03A2E", today: "#B03A2E", text: "#262626", muted: "#595959" }
+style:                        # from templates/word/template-profile.yaml roadmap_style
+  colors: { done: "#1F2937", remaining: "#D1D5DB", milestone: "#1F2937", deviation: "#D4A017", late: "#B03A2E", today: "#B03A2E", text: "#262626", muted: "#595959" }
   font: Carlito               # Calibri-compatible; use Calibri where installed
 
 outcomes:                     # used by the documents; the renderer ignores this block
@@ -86,7 +86,7 @@ deviations:
     baseline_to_forecast: "M2 22 Jan → 29 Jan; M3 26 Feb → 5 Mar"
     response: recovering        # absorbed | recovering | cr_raised
     response_detail: "Dashboard design starts in parallel on sample data so testing (M4) and go-live (M5) hold"
-    owner: Smart Data PM
+    owner: Example Consulting PM
     status: new                 # new (first reported) | open | closed
   - id: DEV-002
     raised: 2027-01-15
@@ -107,7 +107,7 @@ change_requests:                # CR-## — see templates/roadmap-template.yaml 
     from_raid: [A-03]           # RAID items it resolves (A-03 invalidated)
     status: submitted           # draft | submitted | approved | rejected | withdrawn
     need_decision_by: 2027-01-29
-    recommended_option: B       # the option Smart Data recommends (CR document section 4)
+    recommended_option: B       # the option Example Consulting recommends (CR document section 4)
     proposed:                   # dates if the option that moves dates (A) is approved; generated tables read this
       phases:
         P4: { start: 2027-03-08, end: 2027-03-26 }

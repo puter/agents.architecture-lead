@@ -1,15 +1,15 @@
 ---
-name: smartdata-document
+name: word-document
 description: >
   This skill should be used whenever a client-facing Word document is
   produced for an engagement — the project plan, a progress update, a
   change request, the decision brief — or when the user says "put this in
-  the Smart Data template", "make the Word version", or
-  "/smartdata-document". It reads the Smart Data Word template, records how
-  to use it in a template profile, and instantiates the document's content
-  (blueprint-shaped Markdown) in that template so the result looks like a
-  Smart Data document, not a generic one. Client-facing documents are always
-  Word documents.
+  the Word template", "make the Word version", or "/word-document". It
+  reads the Word template (templates/word/, or the engagement's own),
+  records how to use it in a template profile, and instantiates the
+  document's content (blueprint-shaped Markdown) in that template so the
+  result carries the template's branding and styles, not Word defaults.
+  Client-facing documents are always Word documents.
 metadata:
   version: "0.1.0"
 ---
@@ -17,24 +17,24 @@ metadata:
 ## The split
 
 - **Content and structure** come from the blueprint (`templates/*-blueprint.md`), written to `templates/writing-for-the-customer.md`, drafted as Markdown — the working source.
-- **Everything visual** comes from the Smart Data template: page setup, cover page, headers and footers, logo, theme colours, fonts, heading/body/list/table/caption styles.
-- **The deliverable** is the `.docx`. Client-facing documents are always Word documents in the Smart Data template; the Markdown is never sent to a client.
+- **Everything visual** comes from the Word template: page setup, cover page, headers and footers, logo, theme colours, fonts, heading/body/list/table/caption styles.
+- **The deliverable** is the `.docx`. Client-facing documents are always Word documents in the template; the Markdown is never sent to a client.
 
 ## Where the template lives
 
 0. If the engagement's `roadmap.yaml` has a `document_template:` block (`template:` and `profile:`), use those: that's how an engagement uses another company's template (see "Another company's template" below). Otherwise:
-1. `templates/smartdata/` in this plugin — `smartdata-template.dotx`, `smartdata-template.docx`, or the single `.dotx`/`.docx` there.
-2. If not there, the Smart Data internal reference folder the user keeps it in (`~/Documents/projects/smartdata internal/` — look in its reference folder). If found there, copy it into `templates/smartdata/` so the plugin carries it.
-3. If neither is reachable, say so and stop at the Markdown; the `.docx` is owed. Never substitute a generic Word style for the Smart Data template.
+1. `templates/word/` in this plugin — `word-template.docx` (or the single `.dotx`/`.docx` there). It ships brand-neutral: `{Insert logo}` and `{Insert company name / branding}` in the header and a charcoal/slate palette.
+2. If those header placeholders are still in the template, tell the user once that the documents will carry them until they put their logo and name in the template's header (see `templates/word/README.md`); build anyway.
+3. If no template is reachable, say so and stop at the Markdown; the `.docx` is owed. Never substitute default Word styles for the template.
 
 A `.dotx` works directly; `build_docx.py` opens it the same way as a `.docx`.
 
 ## Step 1 — Read the template (once per template version)
 
-Skip to Step 2 if `templates/smartdata/template-profile.yaml` exists and its `template_sha256` matches the current template file (`shasum -a 256`). Otherwise:
+Skip to Step 2 if `templates/word/template-profile.yaml` exists and its `template_sha256` matches the current template file (`shasum -a 256`). Otherwise:
 
 1. **Inspect it:**
-   `python scripts/inspect_template.py <template> --report templates/smartdata/template-report.md --profile templates/smartdata/template-profile.yaml`
+   `python scripts/inspect_template.py <template> --report templates/word/template-report.md --profile templates/word/template-profile.yaml`
    Read the whole report: page geometry and **usable text width**, theme colours and fonts, the cover page and its fill-in fields (placeholders and content controls), header/footer content, the styles the template's own sample body uses and in what order, custom styles, table styles.
 2. **Look at it.** Render the template itself to page images (docx skill: `soffice --convert-to pdf`, `pdftoppm`) and view them. The report says what styles exist; the pictures say how the template intends them to be used — what a section heading looks like, whether tables have a coloured header band, what the cover shows.
 3. **Correct the draft profile by hand.** `inspect_template.py`'s mapping is a guess. Confirm or fix, for each blueprint element, which template style it should use:
@@ -42,7 +42,7 @@ Skip to Step 2 if `templates/smartdata/template-profile.yaml` exists and its `te
    - `prototypes` (the bullet / number / checklist `num_id`s and the table indexes the builder clones) and `footer_placeholders`: the inspector proposes both; confirm them against the rendered pages.
    - `keep_cover` and `cover_fields`: set `keep_cover: true` only when the template has a separate cover page (content before the first page break) that should survive; the builder then keeps it, fills it and starts the document on the next page. Complete `cover_map:`, naming which front-matter key fills each field (e.g. `"Client Name": client`, `"Document Title": title`, `"Date": issue_date`, `"Version": version`); keys may also come from `doc_control`.
    - `accent` — the colour used for callout boxes; also copy the template's primary and accent colours into each engagement's `roadmap.yaml` `style.colors` (`done` = primary, `deviation` = the template's warning/accent colour) and its heading font into `style.font`, so the roadmap visuals match.
-   - Add `template_sha256` and a short `notes:` list of anything the template does that the builder must respect (e.g. "cover is a content-control form", "H1 starts on a new page", "tables use the 'SD Table' style with a navy header row").
+   - Add `template_sha256` and a short `notes:` list of anything the template does that the builder must respect (e.g. "cover is a content-control form", "H1 starts on a new page", "tables use the 'Company Table' style with a dark header row").
 4. If the template has a style for something the blueprints need that the builder doesn't map (e.g. a status or callout style), record it in `notes` and use it.
 
 ## Step 2 — Build the document
