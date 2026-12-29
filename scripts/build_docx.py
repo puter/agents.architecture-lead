@@ -4,8 +4,8 @@ Instantiate a blueprint-shaped Markdown document in a Word template — by
 reusing the template's own components, not by restyling generic Word output.
 
     python build_docx.py project-plan.md \
-        --template templates/smartdata/Smartdata_Word_Template_v1.1.docx \
-        --profile  templates/smartdata/template-profile.yaml \
+        --template templates/word/word-template.docx \
+        --profile  templates/word/template-profile.yaml \
         -o project-plan.docx
 
 How it works
@@ -34,7 +34,7 @@ Cover pages
   to and including the first page break is kept (and filled) instead of
   cleared; the document starts on the next page. The title block's byline,
   title and subtitle are then skipped (the cover carries them); the
-  document-control table is still emitted. Smart Data's template has no
+  document-control table is still emitted. The bundled template has no
   separate cover, so its profile leaves keep_cover off.
 
 Markdown conventions

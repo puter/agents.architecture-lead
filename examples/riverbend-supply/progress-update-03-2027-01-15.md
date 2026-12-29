@@ -1,5 +1,5 @@
 ---
-byline: "Prepared for: Riverbend Supply Co.  ·  Prepared by: Jordan Ames, Smart Data  ·  Issued 15 January 2027"
+byline: "Prepared for: Riverbend Supply Co.  ·  Prepared by: Jordan Ames, Example Consulting  ·  Issued 15 January 2027"
 title: "Progress Update #3 — Daily Margin Visibility"
 subtitle: "Reporting period 19 December 2026 – 15 January 2027 (covers the holidays; the 1 January update was skipped as agreed). Reported against Baseline v1.0, approved 1 December 2026."
 footer_title: "Riverbend Supply — Progress Update #3 (worked example)"
@@ -136,4 +136,4 @@ footer_title: "Riverbend Supply — Progress Update #3 (worked example)"
 | Baseline v1.0 | 1 Dec 2026 | — | Initial approved plan | Dana Whitaker |
 
 > [!NOTE] WORKED EXAMPLE — FICTIONAL CLIENT
-> Riverbend Supply Co., its people and all figures are invented. This update reports against the worked-example project plan and shows what a finished progress update built from the architecture-lead plugin's progress-update blueprint looks like in the Smart Data template.
+> Riverbend Supply Co., its people and all figures are invented. This update reports against the worked-example project plan and shows what a finished progress update built from the architecture-lead plugin's progress-update blueprint looks like in the Word template.

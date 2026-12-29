@@ -5,7 +5,7 @@ doc_control → Preparation: Drafted with AI assistance; 9 of 9 sections reviewe
 ## How this document was prepared
 
 > [!NOTE] Prepared with AI assistance
-> Smart Data drafts engagement documents with an agent-assisted workflow: AI agents write the first draft from the engagement's own records, and Smart Data consultants review it before it is sent. The table shows, for each section, who drafted it, who reviewed it, and what it was based on. Facts taken from the engagement library are agent-maintained and not independently verified unless marked otherwise.
+> Example Consulting drafts engagement documents with an agent-assisted workflow: AI agents write the first draft from the engagement's own records, and Example Consulting consultants review it before it is sent. The table shows, for each section, who drafted it, who reviewed it, and what it was based on. Facts taken from the engagement library are agent-maintained and not independently verified unless marked otherwise.
 
 | Section | Drafted by | Reviewed by | Based on |
 |---|---|---|---|

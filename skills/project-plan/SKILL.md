@@ -7,7 +7,7 @@ description: >
   "/project-plan". Run by the project-manager agent. It turns the brief's
   phasing and the estimate into a client-facing project plan with a visual
   roadmap, recorded in outputs/plan/roadmap.yaml and instantiated in the
-  Smart Data document template. On client approval it locks the plan as
+  Word document template. On client approval it locks the plan as
   the baseline that every progress update reports against.
 metadata:
   version: "0.1.0"
@@ -30,21 +30,21 @@ The plan is a promise of **outcomes on dates**, written for the client sponsor. 
 - [ ] `outputs/estimate.md` — hours/cost ranges by phase
 - [ ] Discovery findings — client obligations, dependencies, stated deadlines
 - [ ] The RAID register, `outputs/raid.yaml` — assumptions and open questions since Gate 1
-- [ ] The Smart Data template and its profile in `templates/smartdata/` (see the `smartdata-document` skill)
+- [ ] The Word template and its profile in `templates/word/` (see the `word-document` skill)
 
-If the brief or estimate is missing, say which and stop — don't invent phasing. **The deliverable is a Word document in the Smart Data template**; the Markdown is the working source only. If the template can't be found, build everything else and say plainly that the `.docx` is owed.
+If the brief or estimate is missing, say which and stop — don't invent phasing. **The deliverable is a Word document in the Word template**; the Markdown is the working source only. If the template can't be found, build everything else and say plainly that the `.docx` is owed.
 
 ## Steps
 
 1. **Outcomes first.** Draft the plan's outcomes (`O#`) from the brief — each with who benefits, how they'll know, and the phase that delivers it — and confirm them with the user before scheduling anything. Record them in `roadmap.yaml`'s `outcomes` block.
 1b. **Phases, milestones, dates → `outputs/plan/roadmap.yaml`.** Copy `templates/roadmap-template.yaml` and replace the sample content. Phases come from brief Section 5 (you inform the phasing; `architecture-lead` owns the narrative). Name each milestone for the outcome it marks, in terms the client can verify. Fill only `baseline` blocks; leave `forecast`, `actual`, `deviations` empty and `baseline.approved` blank. Set `tolerance_days` with the user (default 2). Assign IDs: `P#`, `M#`, and number deliverables `D#`. Assumptions, dependencies and risks are **not minted here**: read their existing IDs from `outputs/raid.yaml`, and add the plan's new risks and client dependencies to the register (`raid-log` skill; `raid.py next`) before drafting. Link each to the outcomes it affects.
 2. **Sequencing check.** Confirm every phase start sits after its dependencies and the end date lands on any stated deadline. If it doesn't, say so before going further.
-3. **Render the roadmap.** Copy `roadmap_style` from `templates/smartdata/template-profile.yaml` into `roadmap.yaml`'s `style:` first, then
+3. **Render the roadmap.** Copy `roadmap_style` from `templates/word/template-profile.yaml` into `roadmap.yaml`'s `style:` first, then
    `python scripts/render_roadmap.py outputs/plan/roadmap.yaml --mode plan-compact --width <profile text_width_in> -o outputs/plan/roadmap-baseline.png`
    (`scripts/` is relative to this plugin's root). `plan-compact` matches the status strip used in every progress update, so the client sees the same picture throughout. Look at the image before using it.
-4. **Provenance.** When you start drafting, run `python scripts/disclosure.py init <doc>.md --kind project-plan`; after every write or revision, `disclosure.py stamp <doc>.md --by project-manager` with the files and IN IDs it was written from (`--input`) and the library concepts the librarian returned (`--concepts`); and *before* every revision, `disclosure.py observe <doc>.md`, so the user's own edits are recorded as edits. See `smartdata-document`, "AI usage disclosure".
+4. **Provenance.** When you start drafting, run `python scripts/disclosure.py init <doc>.md --kind project-plan`; after every write or revision, `disclosure.py stamp <doc>.md --by project-manager` with the files and IN IDs it was written from (`--input`) and the library concepts the librarian returned (`--concepts`); and *before* every revision, `disclosure.py observe <doc>.md`, so the user's own edits are recorded as edits. See `word-document`, "AI usage disclosure".
    **Draft the plan** at `outputs/plan/project-plan.md`, following `templates/project-plan-blueprint.md` section by section, using the Markdown conventions in `scripts/build_docx.py` (front matter for the title block, document-control table and footer title; `> [!NOTE]` / `> [!WARNING]` for callouts). Every table that has a source in `roadmap.yaml` is generated from it — never retyped dates. Sections 8 and 9 are generated from the register: `python scripts/raid.py table outputs/raid.yaml plan-assumptions` and `plan-risks`.
-5. **Instantiate in the Smart Data template** → `outputs/plan/project-plan.docx`, by running the `smartdata-document` skill (read the template if its profile is missing or stale, build with `build_docx.py`, check every page).
+5. **Instantiate in the Word template** → `outputs/plan/project-plan.docx`, by running the `word-document` skill (read the template if its profile is missing or stale, build with `build_docx.py`, check every page).
 6. **Review.** Run the self-check in `templates/writing-for-the-customer.md` against page 1 and every phase block, reading as the client sponsor; rewrite anything that fails. Then open the `.docx` (render to PDF/images) and check the roadmap, tables and cover page before handing it over. Present the plan with its section checklist (`disclosure.py status`); record reviews only as the user states them; revise; regenerate `.md`, image and `.docx` together on every revision.
 
 ## Locking the baseline

@@ -69,7 +69,7 @@ The Lead checks `notes/` and `reference/` at the start of an engagement and inge
 - Budgets hours by role, sequences work against deadlines, and closes out each week with a status report — via the Project Manager
 - Keeps a living knowledge library per engagement in the Open Knowledge Format (OKF v0.3) — outcomes, plan, decisions, deviations, risks, systems, definitions and lessons, each sourced and dated — maintained unattended by the Librarian after every gate, plan baseline, progress update and close-out, and queryable by people and the other agents with trust and freshness on every answer
 - Recaps your week for timesheets: reads Cowork chat history, documents created, session transcripts and git commits, and gives, for each day, total estimated hours and a one-line note of the work done toward the plan's outcomes — ready to paste into a time-entry app
-- Builds a client-facing project plan with a visual roadmap, locks it as the baseline on client approval, and issues weekly/biweekly progress updates that show where the project is on that roadmap — with every deviation from the baseline called out in a register and drawn on the roadmap. Both documents are instantiated in the Smart Data Word template and written to a hard customer-outcome standard: outcomes — what the business can now do — first, technical detail only to explain why an outcome is or isn't available
+- Builds a client-facing project plan with a visual roadmap, locks it as the baseline on client approval, and issues weekly/biweekly progress updates that show where the project is on that roadmap — with every deviation from the baseline called out in a register and drawn on the roadmap. Both documents are instantiated in the Word template and written to a hard customer-outcome standard: outcomes — what the business can now do — first, technical detail only to explain why an outcome is or isn't available
 - Keeps one RAID register (`outputs/raid.yaml`) from Gate 1: every risk, assumption, issue and dependency has a permanent ID, the brief's, plan's and progress updates' RAID tables are generated from it, and `--check` fails on an open risk with no owner, a late dependency with no deviation, or an invalidated assumption with no change request
 - Raises client change requests (`CR-##`) from deviations, invalidated assumptions or client asks: decision first, what is *not* affected, options including "don't approve", effort as a range; approval recorded only on the user's word, then a logged re-baseline
 - Registers every input with an `IN-###` ID as it lands in `inbox/`, proposes where each item it contains belongs, writes and moves nothing until you confirm, keeps originals in a permanent `sources/` store, and computes whether each input is fully absorbed — plus a one-time relevance sweep for a cluttered engagement
@@ -123,7 +123,7 @@ skills/
   fabric-workspace-matrix/SKILL.md         # Workspace/capacity/RBAC detail behind a Fabric diagram
   workspace-maintenance/SKILL.md           # Non-destructive archiving of stale notes and drafts
   project-plan/SKILL.md                    # Client project plan + roadmap, baseline lock, re-baseline
-  smartdata-document/SKILL.md              # Reads the Smart Data Word template and builds client docs in it
+  word-document/SKILL.md                   # Reads the Word template and builds client docs in it
   time-recap/SKILL.md                      # Weekly time recap: day-by-day activities vs. outcomes, est. hours
   library-sync/SKILL.md                    # Bring the engagement library up to date; validate; log
   okf-generate/, okf-consume/              # Official OKF v0.3 skills (Apache-2.0, see third_party/okf/)
@@ -161,7 +161,7 @@ templates/
   change-request-blueprint.md              # Outline for a client change request
   intake-ledger-template.yaml              # outputs/intake/ledger.yaml schema
   provenance-template.yaml                 # <doc>.provenance.yaml schema (AI usage disclosure)
-  smartdata/                               # Smart Data Word template, its profile and inspection report
+  word/                                    # Brand-neutral Word template, its profile and inspection report
 examples/
   riverbend-supply/                        # Fictional worked example: full plan, progress update #3, CR-01,
                                            #   roadmap.yaml, raid.yaml, intake ledger, provenance sidecar, library
@@ -179,9 +179,9 @@ tests/
 3. Ask the Lead for architecture options. Review and discuss. The Cartographer diagrams the finalist(s). Confirm your choice at Gate 2. Log key choices with `/architecture-decision-record` as you go — these are written to `outputs/adrs/`, with a Cartographer diagram for structural ones.
 4. Ask the Lead to produce the decision brief. The Cartographer builds the full diagram set, the Project Manager builds the budget estimate, the security matrix (and Fabric workspace matrix, if applicable) are produced; the brief is written to `outputs/decision-brief.md` and `outputs/decision-brief.docx`, and shown in chat. Review it. Gate 3: take it to the client.
 5. When the client approves, tell the Lead. The engagement is now execution-ready.
-6. Ask the Project Manager to "build the project plan." It turns the brief's phasing and the estimate into `outputs/plan/roadmap.yaml`, a roadmap visual, and a plan in the Smart Data template. When the client approves the plan, tell the Project Manager — it locks the plan as Baseline v1.0.
+6. Ask the Project Manager to "build the project plan." It turns the brief's phasing and the estimate into `outputs/plan/roadmap.yaml`, a roadmap visual, and a plan in the Word template. When the client approves the plan, tell the Project Manager — it locks the plan as Baseline v1.0.
 7. Any time during the engagement — not gated — ask the Project Manager to "close out the week." It writes `outputs/status/status-YYYY-MM-DD.md`, updates the rollup log, and runs a workspace-maintenance pass to keep `notes/`, `outputs/`, and `outputs/diagrams/` from accumulating stale material.
-8. On the plan's reporting cadence, ask for a "progress update." The Project Manager updates forecasts and actuals, logs every departure from the baseline as a `DEV-###` deviation, reconciles the RAID register, renders the "where we are" roadmap, and produces the client-facing update in the Smart Data template. If a deviation can't be absorbed, or the client asks for something new, it raises a change request (`/change-request`); once you tell it the client approved, the plan is re-baselined and the change is logged.
+8. On the plan's reporting cadence, ask for a "progress update." The Project Manager updates forecasts and actuals, logs every departure from the baseline as a `DEV-###` deviation, reconciles the RAID register, renders the "where we are" roadmap, and produces the client-facing update in the Word template. If a deviation can't be absorbed, or the client asks for something new, it raises a change request (`/change-request`); once you tell it the client approved, the plan is re-baselined and the change is logged.
 9. Whenever new material arrives, drop it in `inbox/` and say "process the inbox" (`/intake`). Confirm the proposed destinations in one pass; originals move to `sources/`.
 10. When a client document is handed to you, it comes with a section checklist. Tell the agent in plain words what you reviewed; it records exactly that. Set `disclosure: client` in `roadmap.yaml` if the client should see how documents were prepared.
 
@@ -197,7 +197,7 @@ tests/
 | Workspace Maintenance | `/workspace-maintenance` |
 | Project Plan | `/project-plan` |
 | Progress Update | `/progress-update` |
-| Smart Data Document | `/smartdata-document` |
+| Word Document | `/word-document` |
 | Time Recap | `/time-recap` |
 | Library Sync | `/library-sync` |
 | RAID Log | `/raid-log` |
@@ -247,7 +247,7 @@ If the connector's actual tool names ever drift from what `cartographer.md` expe
 
 ### Word authoring
 
-The Lead needs Word-document authoring tooling available to produce `decision-brief.docx`. The Project Manager needs the same tooling, plus the Smart Data template in `templates/smartdata/`, to produce the plan and progress update `.docx` files.
+The Lead needs Word-document authoring tooling available to produce `decision-brief.docx`. The Project Manager needs the same tooling, plus the Word template in `templates/word/`, to produce the plan and progress update `.docx` files.
 
 ### Knowledge library (OKF)
 

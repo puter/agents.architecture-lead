@@ -36,6 +36,6 @@ generated: { by: "claude-code/claude-opus-5-5", at: "2027-01-15T21:05:00Z" }
 
 **Outcome at risk:** [O2](../outcomes/O2-margin-figures-reconciled-to-sap-and.md)
 
-Medium likelihood, medium impact. Mitigation: reconcile the oldest months first, so problems surface early. Owner: the Smart Data data architect.[^plan]
+Medium likelihood, medium impact. Mitigation: reconcile the oldest months first, so problems surface early. Owner: the Example Consulting data architect.[^plan]
 
 [^plan]: Project Plan, Baseline v1.0

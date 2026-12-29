@@ -18,7 +18,7 @@ metadata:
 
 **For each day: a total of estimated hours and one note** — the two fields the user's time-entry app takes, so they can paste them straight in. Format: `templates/time-recap-template.md`; worked example: `examples/riverbend-supply/time-recap-2027-W02.md`. No per-activity hours and no tables unless the user asks. Show the list in the chat **and** save it to `outputs/time/time-recap-<YYYY>-W<ww>.md`, with the evidence log `activity-<YYYY>-W<ww>.md/.json` from `scripts/gather_activity.py` beside it.
 
-It is **not** a client document: plain Markdown, **not** the Smart Data template, unless the user asks for that. Per-activity hours, outcome IDs, a CSV, or a Word version are produced only on request. When several engagements had activity, each day has one entry per engagement (headed with its timesheet code), and the header gives per-engagement totals.
+It is **not** a client document: plain Markdown, **not** the Word template, unless the user asks for that. Per-activity hours, outcome IDs, a CSV, or a Word version are produced only on request. When several engagements had activity, each day has one entry per engagement (headed with its timesheet code), and the header gives per-engagement totals.
 
 ## 1. Settle the window and the engagements
 

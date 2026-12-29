@@ -1,4 +1,4 @@
-# Template report — `template.docx`
+# Template report — `word-template.docx`
 
 ## Page
 
@@ -21,7 +21,7 @@ Content before the first page break:
 - `Normal` — 'This file is a starting point, not a finished document. It reproduces the layout, colors, '
 - `Normal` — 'Quick start: open the Styles pane (Home tab → Styles gallery, or Alt+Ctrl+Shift+S), click '
 - `Heading 2` — 'Logo, Header, and Footer'
-- `Normal` — 'The Smartdata logo is placed in the page header, so it repeats automatically on every page'
+- `Normal` — 'The company logo ({Insert logo}) is placed in the page header, so it repeats automatically'
 - `Normal` — 'The footer repeats the document title on the left and an automatic “Page X of Y” field on '
 - `Normal` — 'HOW TO USE:  Edit the header/footer once (double-click it); every page updates together.'
 - `Heading 2` — 'Heading Styles'
@@ -39,7 +39,7 @@ Content before the first page break:
 - `Heading 3` — 'Bulleted List'
 - `Normal` — 'Use bullets for unordered, parallel items — options, notes, or short facts.'
 - `Normal` — 'Keep each bullet to one or two lines where possible.'
-- `Normal` — 'Bullets use the same navy/blue accent color as the rest of the template.'
+- `Normal` — 'Bullets use the same charcoal/gray accent color as the rest of the template.'
 - `Normal` — 'HOW TO USE:  Home tab → Bullets, or reuse this paragraph and press Enter to continue the l'
 - `Heading 3` — 'Numbered List'
 - `Normal` — 'Use numbers when order or sequence matters — setup steps, a procedure, a ranked list.'
@@ -63,7 +63,7 @@ Content before the first page break:
 - `Quote` — '“Use this style to set apart a single sentence you want the reader to notice even if they '
 - `Normal` — 'HOW TO USE:  Style name “Quote.” A left accent rule with italic text and no fill — lighter'
 - `Heading 2` — 'Table Style'
-- `Normal` — 'Tables use a solid navy header row with white bold text, and body rows alternate between w'
+- `Normal` — 'Tables use a solid charcoal header row with white bold text, and body rows alternate betwe'
 - `(none)` — 'Column Heading | Column Heading | Column Heading | Row 1, replace with content | Row 1, se'
 - `Normal` — 'HOW TO USE:  Select the whole table → Table Design tab to confirm borders/shading, or copy'
 - `Heading 3` — 'Document Control Table (optional, for the cover page)'
@@ -75,20 +75,20 @@ Placeholders found: [0.1], [Client / Audience Name], [Date], [Document Title Goe
 
 ## Headers and footers
 
-- header: '' + 1 image(s)
+- header: '{Insert logo}\t{Insert company name / branding}'
 - footer: '[Document Title]\tPage  of '
 
 ## Styles used in the template body (in order)
 
 - **Byline** — Calibri, 10pt, italic, #595959, based on Normal
-- **Title** — Calibri, 22pt, bold, #0A3D62, based on Normal
+- **Title** — Calibri, 22pt, bold, #1F2937, based on Normal
 - **Subtitle** — Calibri, 12pt, italic, #595959, based on Normal
 - **Rule** — 1pt, #FFFFFF, based on Normal
-- **Heading 1** — Calibri, 15pt, bold, #0A3D62, based on Normal
+- **Heading 1** — Calibri, 15pt, bold, #1F2937, based on Normal
 - **Normal** — Calibri, 10.5pt, #262626
-- **Heading 2** — Calibri, 12.5pt, bold, #0A6ED1, based on Normal
-- **Heading 3** — Calibri, 11pt, bold, #0A3D62, based on Normal
-- **Callout Info Title** — Calibri, 10.5pt, bold, #0A3D62, based on Normal
+- **Heading 2** — Calibri, 12.5pt, bold, #4B5563, based on Normal
+- **Heading 3** — Calibri, 11pt, bold, #1F2937, based on Normal
+- **Callout Info Title** — Calibri, 10.5pt, bold, #1F2937, based on Normal
 - **Callout Info Text** — Calibri, 10.5pt, #262626, based on Normal
 - **Callout Warning Title** — Calibri, 10.5pt, bold, #7A5B00, based on Normal
 - **Callout Warning Text** — Calibri, 10.5pt, #262626, based on Normal
@@ -114,11 +114,11 @@ Placeholders found: [0.1], [Client / Audience Name], [Date], [Document Title Goe
 
 ## Key paragraph styles
 
-- Title: Calibri, 22pt, bold, #0A3D62, based on Normal
+- Title: Calibri, 22pt, bold, #1F2937, based on Normal
 - Subtitle: Calibri, 12pt, italic, #595959, based on Normal
-- Heading 1: Calibri, 15pt, bold, #0A3D62, based on Normal
-- Heading 2: Calibri, 12.5pt, bold, #0A6ED1, based on Normal
-- Heading 3: Calibri, 11pt, bold, #0A3D62, based on Normal
+- Heading 1: Calibri, 15pt, bold, #1F2937, based on Normal
+- Heading 2: Calibri, 12.5pt, bold, #4B5563, based on Normal
+- Heading 3: Calibri, 11pt, bold, #1F2937, based on Normal
 - Normal: Calibri, 10.5pt, #262626
 - Body Text: — not defined
 - List Bullet: — not defined

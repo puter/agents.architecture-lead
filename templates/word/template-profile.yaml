@@ -1,27 +1,27 @@
-# How to instantiate a document in the Smart Data Word template.
+# How to instantiate a document in the generic Word template.
 # Produced by reading the template (scripts/inspect_template.py + rendering its
 # pages) and corrected by hand. Used by scripts/build_docx.py --profile.
 # Re-do this file if the template changes (template_sha256 no longer matches).
 
-template: Smartdata_Word_Template_v1.1.docx
-template_sha256: 9ee5919b3d5686309ed89a984a4348fb035ec0789d7a137a822dc097ab52c1e7
-source: "~/Documents/Projects/Smart Data Internal/Reference/Smartdata_Word_Template_v1.1.docx"
+template: word-template.docx
+template_sha256: caf511616325fa791577189bcd809b9da74cbc20f7a311dfc2562edd734d3d9f
+source: "templates/word/word-template.docx — brand-neutral; replace the {Insert logo} / {Insert company name} header placeholders and the colours with your own"
 text_width_in: 6.5            # US Letter, 1.0in side margins — pass to render_roadmap.py --width
 
 # Markdown element -> template paragraph style (by display name)
 styles:
   byline: Byline              # "Prepared for: ..." — italic grey, above the title
-  title: Title                # 22pt bold navy
+  title: Title                # 22pt bold charcoal
   subtitle: Subtitle          # one-sentence description, italic grey
-  rule: Rule                  # blue rule under the title block (empty paragraph)
-  h1: Heading 1               # blueprint "##" sections — 15pt bold navy
-  h2: Heading 2               # blueprint "###" — 12.5pt bold blue
-  h3: Heading 3               # blueprint "####" — 11pt bold navy
+  rule: Rule                  # rule under the title block (empty paragraph)
+  h1: Heading 1               # blueprint "##" sections — 15pt bold charcoal
+  h2: Heading 2               # blueprint "###" — 12.5pt bold slate gray
+  h3: Heading 3               # blueprint "####" — 11pt bold charcoal
   body: Normal                # Calibri 10.5pt near-black
   caption: Caption            # "Figure N. ..." under images
   quote: Quote                # pull-quote, left accent rule
-  callout_info_title: Callout Info Title       # blue NOTE box, title line
-  callout_info_text: Callout Info Text         # blue NOTE box, body lines
+  callout_info_title: Callout Info Title       # gray NOTE box, title line
+  callout_info_text: Callout Info Text         # gray NOTE box, body lines
   callout_warning_title: Callout Warning Title # amber IMPORTANT box, title line
   callout_warning_text: Callout Warning Text   # amber IMPORTANT box, body lines
   code: null                  # template's "Code Inline" is a paragraph style, not a character
@@ -29,10 +29,10 @@ styles:
 
 # Components cloned from the template body before it is cleared
 prototypes:
-  bullet:    { num_id: 2 }    # Normal paragraph, blue "•" list numbering
+  bullet:    { num_id: 2 }    # Normal paragraph, slate "•" list numbering
   number:    { num_id: 3 }    # Normal paragraph, numbered list (restarted per list)
-  checklist: { num_id: 4 }    # Normal paragraph, navy "☐" glyph
-  table:     { index: 0 }     # navy header row (Table Header Text), alternating white / light-grey
+  checklist: { num_id: 4 }    # Normal paragraph, charcoal "☐" glyph
+  table:     { index: 0 }     # charcoal header row (Table Header Text), alternating white / light-grey
                               # body rows (Table Body Text), light grey borders, fixed layout
   doc_control_table: { index: 1 }   # two-column Field / Value table for the cover
 
@@ -43,9 +43,9 @@ footer_placeholders:
 # Roadmap visuals in the template's palette (copy into each engagement's roadmap.yaml style:)
 roadmap_style:
   colors:
-    done: "#0A3D62"          # navy — headings, table header
-    remaining: "#9CC3EC"     # light tint of the template blue #0A6ED1
-    milestone: "#0A3D62"
+    done: "#1F2937"          # charcoal — headings, table header
+    remaining: "#D1D5DB"     # light tint of the template slate #4B5563
+    milestone: "#1F2937"
     deviation: "#D4A017"     # warning-callout amber
     late: "#B03A2E"
     today: "#B03A2E"
@@ -57,7 +57,8 @@ notes:
   - The template body is an instruction guide ("How to Use This Template", "HOW TO USE:" lines,
     "Before You Send This Document" checklist). It is cleared entirely; there is no separate cover
     page to keep. The cover is the title block + optional document-control table at the top of page 1.
-  - The Smartdata logo is an image in the page header and repeats automatically — never add it to the body.
+  - The page header holds "{Insert logo}" and "{Insert company name / branding}" placeholders and repeats
+    automatically — replace them in the template header once, never add a logo to the body.
   - Lists are Normal-style paragraphs with list numbering, not List Bullet styles — always clone the prototypes.
   - Callouts are two-style pairs (title + text) whose borders join into one box; use NOTE (info) for
     context, IMPORTANT (warning) for deviations and anything the reader must not skip. Keep them short.

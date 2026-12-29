@@ -9,7 +9,7 @@ description: >
   client to approve a change", or "/change-request". Run by the
   project-manager agent. It records the CR in roadmap.yaml
   change_requests, drafts the client-facing change request from
-  templates/change-request-blueprint.md, and builds it in the Smart Data
+  templates/change-request-blueprint.md, and builds it in the Word
   template. Approval is recorded only when the user says the client
   approved; then the plan is re-baselined.
 metadata:
@@ -34,10 +34,10 @@ No baselined plan (`baseline.approved` blank) means no CR: change the draft plan
    - Effort: extra hours by role as ranges with confidence, a delta against `outputs/estimate.md`; the new total range. Same honesty rules as any estimate: no single numbers, no hidden padding.
    - Cost: only what the SOW's commercial basis supports.
    - Risks: anything added or retired, from the register.
-4. **Provenance.** When you start drafting, run `python scripts/disclosure.py init <doc>.md --kind change-request`; after every write or revision, `disclosure.py stamp <doc>.md --by project-manager` with the files and IN IDs it was written from (`--input`) and the library concepts the librarian returned (`--concepts`); and *before* every revision, `disclosure.py observe <doc>.md`, so the user's own edits are recorded as edits. See `smartdata-document`, "AI usage disclosure".
+4. **Provenance.** When you start drafting, run `python scripts/disclosure.py init <doc>.md --kind change-request`; after every write or revision, `disclosure.py stamp <doc>.md --by project-manager` with the files and IN IDs it was written from (`--input`) and the library concepts the librarian returned (`--concepts`); and *before* every revision, `disclosure.py observe <doc>.md`, so the user's own edits are recorded as edits. See `word-document`, "AI usage disclosure".
    **Draft** `outputs/changes/CR-##-<slug>.md` following `templates/change-request-blueprint.md` and the Markdown conventions in `scripts/build_docx.py`. Section 1 is one sentence and a date. Section 2 says what the client keeps as clearly as what changes. Section 4 always includes "Don't approve". Use `> [!WARNING]` for the impact summary. Set `document:` on the CR entry.
-5. **Instantiate in the Smart Data template** → same name, `.docx`, with the `smartdata-document` skill. The `.docx` is the deliverable.
-6. **Review and present.** Run the self-check in `templates/writing-for-the-customer.md`, reading section 1 as the client sponsor. Present it with a section checklist for review (see `smartdata-document`, "Review at handover"). Set `status: submitted` only when the user says it has gone to the client. Sending it is the user's call. Add it to the next progress update's section 5.
+5. **Instantiate in the Word template** → same name, `.docx`, with the `word-document` skill. The `.docx` is the deliverable.
+6. **Review and present.** Run the self-check in `templates/writing-for-the-customer.md`, reading section 1 as the client sponsor. Present it with a section checklist for review (see `word-document`, "Review at handover"). Set `status: submitted` only when the user says it has gone to the client. Sending it is the user's call. Add it to the next progress update's section 5.
 7. **Record the decision, only when the user says so.** When the user says the client decided: set `status` to `approved` or `rejected` (or `withdrawn`), `decided_on` and `decided_by` as the user states them. Never infer approval from silence, a meeting or a forwarded email the user hasn't confirmed.
    - **Approved:** re-baseline with the `project-plan` skill ("Re-baselining"): `rebaselines` entry naming the CR, version bump, new `baseline` dates from `proposed`, deviations it resolves closed. `--check` fails if a `rebaselines` entry names a CR that isn't `approved`.
    - **Rejected:** keep the deviation open with a new response, or keep the assumption invalidated and say how the plan absorbs it; update the register.

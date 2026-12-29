@@ -2,9 +2,9 @@
 """
 Read a Word template and report how to instantiate a document in it.
 
-    python inspect_template.py templates/smartdata/smartdata-template.docx \
-        --report templates/smartdata/template-report.md \
-        --profile templates/smartdata/template-profile.yaml
+    python inspect_template.py templates/word/word-template.docx \
+        --report templates/word/template-report.md \
+        --profile templates/word/template-profile.yaml
 
 Report covers: page size / margins / usable text width; theme colours and
 fonts; every paragraph, character and table style the template defines (with
